@@ -1432,6 +1432,257 @@ select.fh-ctl {
   .compact-row { padding: 12px 0; flex-wrap: wrap; gap: 8px; }
   .sub-modal-grid { grid-template-columns: 1fr; }
 }
+
+/* 细分方向：挂在选中的产业下面。和一级的区别：缩进、12 号灰字、左边一条细竖线；
+   选中不铺底色，只把字变蓝、竖线上那一段变蓝（底色留给一级） */
+.ind-row.is-parent { color: var(--ink-0); font-weight: 600; }
+.ind-subs { position: relative; display: flex; flex-direction: column; flex: none; margin: 0 0 6px; padding-left: 22px; }
+.ind-subs::before { content: ''; position: absolute; left: 15px; top: 2px; bottom: 2px; width: 1px; background: var(--line-base); }
+.ind-subrow {
+  position: relative; width: 100%; min-height: 28px; flex: none; padding: 5px 10px 5px 8px; border-radius: 6px;
+  display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 18px; color: var(--ink-2);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.ind-subrow .ind-name { white-space: normal; overflow: visible; }
+.ind-subrow .ind-n { line-height: 18px; }
+.ind-subrow:hover { background: var(--fill-1); color: var(--ink-0); }
+.ind-subrow.is-empty:not([aria-current="true"]) { color: var(--ink-4); }
+.ind-subrow.is-empty .ind-n { color: var(--ink-4); }
+.ind-subrow[aria-current="true"] { color: var(--arcoblue-6); font-weight: 600; }
+.ind-subrow[aria-current="true"] .ind-n { color: var(--arcoblue-6); }
+.ind-subrow[aria-current="true"]::before { content: ''; position: absolute; left: -8px; top: 5px; bottom: 5px; width: 3px; border-radius: 2px; background: var(--arcoblue-6); }
+.ic-subsec { color: var(--ink-3); font-weight: 400; }
+.ic-subsec i { font-style: normal; color: var(--line-strong); margin: 0 4px; }
+.fh-up { color: var(--ink-3); font-weight: 400; }
+@media (min-width: 1121px) {
+  .ind-rail { max-height: calc(100vh - 150px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+}
+@media (max-width: 1120px) {
+  .ind-subs { order: 11; flex-basis: 100%; flex-direction: row; flex-wrap: wrap; gap: 4px; margin: 0; padding: 4px; background: var(--fill-1); border-radius: 10px; }
+  .ind-subs::before, .ind-subrow[aria-current="true"]::before { display: none; }
+  .ind-subrow { width: auto; min-height: 28px; border-radius: var(--radius-full); padding: 5px 12px; }
+  .ind-subrow:hover, .ind-subrow[aria-current="true"] { background: var(--paper); }
+}
+
+/* 第二批（12-25）：没有未读了，标题一律用原来“未读”那档（深色、加粗）；悬停仍变蓝 */
+.ic:not(.is-unread) .ic-title { color: var(--ink-0); font-weight: 600; }
+.ic:not(.is-unread) .ic-title:hover { color: var(--arcoblue-6); }
+/* ≤1120 宽：左栏变成一排胶囊，「我的产业」标题收起，只留「管理」（后面那条标题规则把它盖掉了） */
+@media (max-width: 1120px) { .ind-h-t { display: none; } }
+
+/* 卡片上的订阅（12-25）：和「收藏」一个样子，灰字小按钮；已订阅只是字深一点，不用蓝 */
+.ic-sub {
+  height: 28px; padding: 0 8px; border-radius: var(--radius-md);
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 13px; white-space: nowrap; color: var(--ink-2);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.ic-sub:hover { background: var(--fill-1); color: var(--ink-0); }
+.ic-sub.is-on { color: var(--ink-1); }
+/* 管理产业订阅：不铺蓝底；两个数放在细边数据区里，点了看对应的情报 */
+.sector-intro { padding: 0; border: 0; border-radius: 0; background: none; margin-bottom: 20px; }
+.sector-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.sector-name strong { font-size: 18px; font-weight: 600; line-height: 26px; color: var(--ink-0); }
+.sector-name > span { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-3); }
+.sector-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin-top: 12px; padding: 0; border-top: 0; border-radius: 8px; overflow: hidden; outline: 1px solid var(--line-base); outline-offset: -1px; }
+.sector-metric { align-items: flex-start; gap: 0; padding: 10px 12px; border-radius: 0; text-align: left; }
+.sector-metric + .sector-metric { box-shadow: inset 1px 0 0 var(--line-base); }
+.sector-metric:hover { background: var(--fill-1); }
+.sector-metric b { font-size: 20px; line-height: 28px; color: var(--ink-0); }
+.sector-metric span { color: var(--ink-3); }
+
+/* 入仓（12-25）：照原型放着但点不了——灰字、不变色、鼠标是禁止样；详情底部那个黑色主按钮调淡 */
+.ic-vault[aria-disabled="true"], .ic-vault[aria-disabled="true"]:hover { border-color: var(--line-base); background: var(--paper); color: var(--ink-4); cursor: not-allowed; }
+.arco-btn-primary[aria-disabled="true"], .arco-btn-primary[aria-disabled="true"]:hover, .arco-btn-primary[aria-disabled="true"]:active { background: var(--ink-0); opacity: .32; cursor: not-allowed; }
+
+/* 类别一排放不下时：先收紧（间距 2、内边距 10、字 13），再收紧（间距 1、内边距 7） */
+.fh-tabs.tight-1 { gap: 2px; }
+.fh-tabs.tight-1 .fh-tab { padding: 0 10px; font-size: 13px; }
+.fh-tabs.tight-2 { gap: 1px; }
+.fh-tabs.tight-2 .fh-tab { padding: 0 7px; font-size: 13px; }
+/* 抽屉里的列表（近期情报、最近看过）：字和上面的标题在一条线上，悬停的灰底往外多出 8 */
+.dr-list-row { width: calc(100% + 16px); margin: 0 -8px; }
+.sector-unsub { margin-left: -8px; }
+.dr-saved { display: inline-flex; margin-left: 4px; vertical-align: -2px; }
+.dr-saved .ico { fill: #FF7D00; stroke: #FF7D00; }
+
+/* ==================== 整张卡片都能点（12-25） ==================== */
+/* 鼠标在卡片哪里都一样：手型、标题变蓝；停在订阅 / 收藏 / 入仓上时标题不变蓝——那几个是各自的动作 */
+.ic, .cp-row { cursor: pointer; }
+.ic:not(.is-unread):hover:not(:has(.ic-acts:hover)) .ic-title { color: var(--arcoblue-6); }
+/* 卡片悬停时已经是浅灰底，里面的按钮再用浅灰看不出来，改成白底 */
+.ic .ic-fact:hover, .ic .ic-sub:hover, .ic .ic-save:hover, .cp-row .ic-sub:hover, .cp-row .ic-save:hover { background: var(--paper); }
+
+/* 关键信息出自第几份原始资料 */
+.src-no { flex: none; font-size: 12px; font-weight: 400; line-height: 1; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ic-fact-l { display: flex; align-items: flex-start; gap: 3px; max-width: 100%; min-width: 0; }
+.ic-fact-l .src-no { margin-top: 3px; }
+.dv-fact-v .src-no { margin-left: 3px; vertical-align: 5px; }
+
+/* ==================== 紧凑列表（12-25 照原型重排） ==================== */
+/* 左边一列是日期，一天写一次；右边一条三行：类别 · 产业 / 细分，标题，来源 + 按钮 */
+.cp-day { display: grid; grid-template-columns: 92px minmax(0, 1fr); column-gap: 20px; padding: 4px 0; }
+.cp-day + .cp-day { border-top: 1px solid var(--line-base); }
+.cp-feed { border-top: 1px solid var(--line-base); }
+.cp-date { position: sticky; top: 4px; align-self: start; padding: 10px 0; display: flex; flex-direction: column; font-size: 12px; line-height: 18px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.cp-date time { font-size: 14px; font-weight: 600; line-height: 20px; color: var(--ink-1); }
+.cp-list { min-width: 0; margin-right: -12px; margin-left: -12px; }
+.cp-row { position: relative; padding: 10px 12px 6px; border-radius: 10px; transition: background-color 160ms ease; }
+.cp-row + .cp-row::before, .cp-open + .cp-row::before, .cp-row + .cp-open::before { content: ""; position: absolute; top: 0; left: 12px; right: 12px; height: 1px; background: var(--line-subtle); transition: opacity 160ms ease; pointer-events: none; }
+.cp-row:hover { background: #F5F7FB; }
+.cp-row:hover::before, .cp-row:hover + .cp-row::before { opacity: 0; }
+.cp-row > .ic-tags { font-size: 12px; line-height: 20px; color: var(--ink-3); }
+.cp-title { width: 100%; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 600; line-height: 24px; color: var(--ink-0); text-align: left; transition: color 120ms ease; }
+.cp-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-title .ico { flex: none; margin-right: -3px; color: var(--ink-4); }
+.cp-row:hover:not(:has(.ic-acts:hover, .ic-src:hover)) .cp-title, .cp-row:hover:not(:has(.ic-acts:hover, .ic-src:hover)) .cp-title .ico { color: var(--arcoblue-6); }
+.cp-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; min-height: 28px; }
+.cp-foot .ic-src { min-width: 0; font-size: 12px; line-height: 20px; }
+.cp-foot .ic-src .ic-sep { margin: 0 4px; }
+.cp-foot .ic-acts { margin-left: auto; margin-right: -8px; gap: 2px; }
+.cp-foot .ic-sub, .cp-foot .ic-save, .cp-foot .ic-vault { height: 26px; padding: 0 8px; font-size: 12px; font-weight: 400; color: var(--ink-3); }
+.cp-foot .ic-sub:hover, .cp-foot .ic-save:hover { color: var(--ink-0); }
+.cp-foot .ic-sub.is-on, .cp-foot .ic-save.is-on { color: var(--ink-1); }
+.cp-foot .ic-vault[aria-disabled="true"], .cp-foot .ic-vault[aria-disabled="true"]:hover { border: 0; background: transparent; color: var(--ink-4); }
+/* 就地展开：上面一行「收起详情」，下面是整张卡 */
+.cp-open { position: relative; padding: 6px 0 4px; }
+.cp-retract { display: inline-flex; align-items: center; gap: 4px; height: 28px; margin-left: 12px; padding: 0; font-size: 12px; }
+.cp-retract:hover { background: transparent; }
+.cp-open .ic { padding: 8px 12px 12px; }
+/* 滚动条占的位置一直留着：长列表换到短列表时，右边不再横跳 */
+#feedScroller { scrollbar-gutter: stable; }
+/* 产业订阅面板里「查看全部 ›」和下面列表的箭头对齐右边 */
+.dr-block .arco-link[data-act="sector-jump"] { margin-right: -5px; }
+@container feed (max-width: 760px) {
+  .cp-day { display: block; padding: 6px 0; }
+  .cp-date { position: static; flex-direction: row; align-items: baseline; gap: 8px; padding: 6px 0 0; }
+}
+
+/* ==================== 曙光机器人 ==================== */
+.bot { display: block; overflow: visible; }
+.b-w { vector-effect: non-scaling-stroke; }
+.bot--seek .b-lens{transform:translate(199px,114px);animation:b-seek-lens 6.4s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-seek-lens{0%{transform:translate(199px,114px)}10%{transform:translate(199px,114px)}35%{transform:translate(139px,108px)}44%{transform:translate(134px,108px)}57%{transform:translate(113px,104px)}66%{transform:translate(109px,104px)}80%{transform:translate(41px,108px)}86%{transform:translate(41px,108px)}100%{transform:translate(199px,114px)}}
+.bot--seek .b-lensin{transform-origin:0 0;transform:scale(1.55) translate(-199px,-114px);animation:b-seek-lensin 6.4s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-seek-lensin{0%{transform:scale(1.55) translate(-199px,-114px)}10%{transform:scale(1.55) translate(-199px,-114px)}35%{transform:scale(1.55) translate(-139px,-108px)}44%{transform:scale(1.55) translate(-134px,-108px)}57%{transform:scale(1.55) translate(-113px,-104px)}66%{transform:scale(1.55) translate(-109px,-104px)}80%{transform:scale(1.55) translate(-41px,-108px)}86%{transform:scale(1.55) translate(-41px,-108px)}100%{transform:scale(1.55) translate(-199px,-114px)}}
+.bot--seek .b-look{transform:translate(4.6px,1.5px);animation:b-seek-look 6.4s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-seek-look{0%{transform:translate(4.6px,1.5px)}12%{transform:translate(4.6px,1.5px)}36%{transform:translate(1.2px,0.6px)}62%{transform:translate(-1px,0.4px)}80%{transform:translate(-5.2px,1.4px)}87%{transform:translate(-5.2px,1.4px)}94%{transform:translate(0px,-1px)}100%{transform:translate(4.6px,1.5px)}}
+.bot--seek .b-head{transform-origin:80px 120px;transform:rotate(3.4deg);animation:b-seek-head 6.4s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-seek-head{0%{transform:rotate(3.4deg)}12%{transform:rotate(3.4deg)}46%{transform:rotate(0.4deg)}80%{transform:rotate(-4.2deg)}87%{transform:rotate(-4.2deg)}100%{transform:rotate(3.4deg)}}
+.bot--seek .b-ant{transform-origin:87.4px 65px;transform:rotate(5deg);animation:b-seek-ant 6.4s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-seek-ant{0%{transform:rotate(5deg)}14%{transform:rotate(-4deg)}40%{transform:rotate(3deg)}66%{transform:rotate(-3deg)}82%{transform:rotate(7deg)}92%{transform:rotate(-6deg)}100%{transform:rotate(5deg)}}
+.bot--seek .b-eyes{transform-origin:81.4px 93.4px;transform:scale(1,1);animation:b-seek-eyes 6.4s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-seek-eyes{0%{transform:scale(1,1)}24.4%{transform:scale(1,1)}26%{transform:scale(1,0.08)}27.8%{transform:scale(1,1)}70.4%{transform:scale(1,1)}72%{transform:scale(1,0.08)}73.8%{transform:scale(1,1)}88.4%{transform:scale(1,1)}90%{transform:scale(1,0.08)}91.8%{transform:scale(1,1)}100%{transform:scale(1,1)}}
+.bot--sift .b-c1{transform-origin:0px 0px;transform:translate(236px,96px) rotate(10deg);opacity:0;animation:b-sift-c1 7.2s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-sift-c1{0%{transform:translate(236px,96px) rotate(10deg);opacity:0;animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}12%{transform:translate(207px,92px) rotate(-5deg);opacity:1}30%{transform:translate(207px,92px) rotate(-5deg);opacity:1;animation-timing-function:cubic-bezier(0.5,0,0.8,0.4)}43%{transform:translate(213px,142px) rotate(28deg);opacity:0}100%{transform:translate(213px,142px) rotate(28deg);opacity:0}}
+.bot--sift .b-c2{transform-origin:0px 0px;transform:translate(4px,96px) rotate(-10deg);opacity:0;animation:b-sift-c2 7.2s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-sift-c2{0%{transform:translate(4px,96px) rotate(-10deg);opacity:0}50%{transform:translate(4px,96px) rotate(-10deg);opacity:0;animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}62%{transform:translate(33px,92px) rotate(5deg);opacity:1}80%{transform:translate(33px,92px) rotate(5deg);opacity:1;animation-timing-function:cubic-bezier(0.5,0,0.8,0.4)}93%{transform:translate(27px,142px) rotate(-28deg);opacity:0}100%{transform:translate(27px,142px) rotate(-28deg);opacity:0}}
+.bot--sift .b-look{transform:translate(0px,0px);animation:b-sift-look 7.2s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-sift-look{0%{transform:translate(0px,0px)}9%{transform:translate(5.4px,0.6px)}30%{transform:translate(5.4px,0.6px)}39%{transform:translate(5.4px,4px)}47%{transform:translate(0px,0px)}59%{transform:translate(-5.4px,0.6px)}80%{transform:translate(-5.4px,0.6px)}89%{transform:translate(-5.4px,4px)}97%{transform:translate(0px,0px)}100%{transform:translate(0px,0px)}}
+.bot--sift .b-head{transform-origin:80px 120px;transform:rotate(0deg);animation:b-sift-head 7.2s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-sift-head{0%{transform:rotate(0deg)}12%{transform:rotate(4deg)}18%{transform:rotate(4deg)}21.5%{transform:rotate(-3.5deg)}25%{transform:rotate(5.5deg)}28.5%{transform:rotate(-2.5deg)}32%{transform:rotate(2.5deg)}42%{transform:rotate(0deg)}62%{transform:rotate(-4deg)}68%{transform:rotate(-4deg)}71.5%{transform:rotate(3.5deg)}75%{transform:rotate(-5.5deg)}78.5%{transform:rotate(2.5deg)}82%{transform:rotate(-2.5deg)}92%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+.bot--sift .b-ant{transform-origin:87.4px 65px;transform:rotate(0deg);animation:b-sift-ant 7.2s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-sift-ant{0%{transform:rotate(0deg)}18%{transform:rotate(4deg)}22%{transform:rotate(-9deg)}26%{transform:rotate(9deg)}30%{transform:rotate(-7deg)}35%{transform:rotate(4deg)}42%{transform:rotate(0deg)}68%{transform:rotate(-4deg)}72%{transform:rotate(9deg)}76%{transform:rotate(-9deg)}80%{transform:rotate(7deg)}85%{transform:rotate(-4deg)}92%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+.bot--sift .b-eyes{transform-origin:81.4px 93.4px;transform:scale(1,1);animation:b-sift-eyes 7.2s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-sift-eyes{0%{transform:scale(1,1)}3.4%{transform:scale(1,1)}5%{transform:scale(1,0.08)}6.8%{transform:scale(1,1)}44.4%{transform:scale(1,1)}46%{transform:scale(1,0.08)}47.8%{transform:scale(1,1)}53.4%{transform:scale(1,1)}55%{transform:scale(1,0.08)}56.8%{transform:scale(1,1)}94.4%{transform:scale(1,1)}96%{transform:scale(1,0.08)}97.8%{transform:scale(1,1)}100%{transform:scale(1,1)}}
+.bot--listen .b-w1{transform-origin:0px 0px;transform:scale(0.35,0.35);opacity:0;animation:b-listen-w1 5.6s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-listen-w1{0%{transform:scale(0.35,0.35);opacity:0;animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}6%{transform:scale(0.7,0.7);opacity:0.95;animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}52%{transform:scale(3.9,3.9);opacity:0}100%{transform:scale(3.9,3.9);opacity:0}}
+.bot--listen .b-w2{transform-origin:0px 0px;transform:scale(0.35,0.35);opacity:0;animation:b-listen-w2 5.6s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-listen-w2{0%{transform:scale(0.35,0.35);opacity:0}12%{transform:scale(0.35,0.35);opacity:0;animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}18%{transform:scale(0.7,0.7);opacity:0.95;animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}64%{transform:scale(3.9,3.9);opacity:0}100%{transform:scale(3.9,3.9);opacity:0}}
+.bot--listen .b-w3{transform-origin:0px 0px;transform:scale(0.35,0.35);opacity:0;animation:b-listen-w3 5.6s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-listen-w3{0%{transform:scale(0.35,0.35);opacity:0}24%{transform:scale(0.35,0.35);opacity:0;animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}30%{transform:scale(0.7,0.7);opacity:0.95;animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}76%{transform:scale(3.9,3.9);opacity:0}100%{transform:scale(3.9,3.9);opacity:0}}
+.bot--listen .b-ant{transform-origin:87.4px 65px;transform:rotate(0deg);animation:b-listen-ant 5.6s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-listen-ant{0%{transform:rotate(0deg)}3%{transform:rotate(-7deg)}7%{transform:rotate(6deg)}11%{transform:rotate(-6deg)}15%{transform:rotate(7deg)}19%{transform:rotate(-6deg)}24%{transform:rotate(6deg)}30%{transform:rotate(-5deg)}38%{transform:rotate(3deg)}48%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+.bot--listen .b-look{transform:translate(0px,-4px);animation:b-listen-look 5.6s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-listen-look{0%{transform:translate(0px,-4px)}26%{transform:translate(1px,-4.4px)}42%{transform:translate(5px,-3px)}58%{transform:translate(5px,-3px)}70%{transform:translate(-5px,-3px)}86%{transform:translate(-5px,-3px)}100%{transform:translate(0px,-4px)}}
+.bot--listen .b-head{transform-origin:80px 120px;transform:translate(0px,0px) rotate(0deg);animation:b-listen-head 5.6s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-listen-head{0%{transform:translate(0px,0px) rotate(0deg)}26%{transform:translate(0px,-3px) rotate(0deg)}44%{transform:translate(0px,-3px) rotate(3.4deg)}58%{transform:translate(0px,-3px) rotate(3.4deg)}72%{transform:translate(0px,-3px) rotate(-3.8deg)}86%{transform:translate(0px,-3px) rotate(-3.8deg)}100%{transform:translate(0px,0px) rotate(0deg)}}
+.bot--listen .b-eyes{transform-origin:81.4px 93.4px;transform:scale(1,1);animation:b-listen-eyes 5.6s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-listen-eyes{0%{transform:scale(1,1)}34.4%{transform:scale(1,1)}36%{transform:scale(1,0.08)}37.8%{transform:scale(1,1)}63.4%{transform:scale(1,1)}65%{transform:scale(1,0.08)}66.8%{transform:scale(1,1)}93.4%{transform:scale(1,1)}95%{transform:scale(1,0.08)}96.8%{transform:scale(1,1)}100%{transform:scale(1,1)}}
+.bot--star .b-body{transform-origin:78px 144px;transform:translate(0px,0px) scale(1,1);animation:b-star-body 5.6s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-star-body{0%{transform:translate(0px,0px) scale(1,1)}18%{transform:translate(0px,0px) scale(1,1)}26%{transform:translate(0px,0px) scale(1.06,0.91);animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}34%{transform:translate(0px,-19px) scale(0.97,1.04);animation-timing-function:cubic-bezier(0.5,0,0.8,0.4)}42%{transform:translate(0px,0px) scale(1.07,0.91);animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}48%{transform:translate(0px,0px) scale(0.98,1.02)}54%{transform:translate(0px,0px) scale(1,1)}100%{transform:translate(0px,0px) scale(1,1)}}
+.bot--star .b-floor{transform-origin:120px 182px;transform:scale(1,1);opacity:1;animation:b-star-floor 5.6s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-star-floor{0%{transform:scale(1,1);opacity:1}26%{transform:scale(1.06,1.06);opacity:1;animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}34%{transform:scale(0.76,0.76);opacity:0.5;animation-timing-function:cubic-bezier(0.5,0,0.8,0.4)}42%{transform:scale(1.06,1.06);opacity:1}54%{transform:scale(1,1);opacity:1}100%{transform:scale(1,1);opacity:1}}
+.bot--star .b-star{transform-origin:0px 0px;transform:translate(0px,0px) rotate(0deg) scale(1,1);animation:b-star-star 5.6s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-star-star{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}16%{transform:translate(0px,-2.4px) rotate(4deg) scale(1,1)}33.4%{transform:translate(0px,0px) rotate(0deg) scale(1,1);animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}40%{transform:translate(0px,-10px) rotate(40deg) scale(1.24,1.24)}50%{transform:translate(0px,0px) rotate(72deg) scale(1,1)}74%{transform:translate(0px,-2.4px) rotate(68deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(72deg) scale(1,1)}}
+.bot--star .b-lit{opacity:0;animation:b-star-lit 5.6s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-star-lit{0%{opacity:0}33.4%{opacity:0;animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}37%{opacity:1}82%{opacity:1}94%{opacity:0}100%{opacity:0}}
+.bot--star .b-spark{transform-origin:0px 0px;transform:scale(0.5,0.5);opacity:0;animation:b-star-spark 5.6s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-star-spark{0%{transform:scale(0.5,0.5);opacity:0}34%{transform:scale(0.5,0.5);opacity:0;animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}38%{transform:scale(0.95,0.95);opacity:1;animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}50%{transform:scale(1.4,1.4);opacity:0}100%{transform:scale(1.4,1.4);opacity:0}}
+.bot--star .b-look{transform:translate(2.4px,-4px);animation:b-star-look 5.6s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-star-look{0%{transform:translate(2.4px,-4px)}24%{transform:translate(2.4px,-4px)}34%{transform:translate(1.6px,-5px)}44%{transform:translate(2.6px,-4px)}70%{transform:translate(2.6px,-4px)}80%{transform:translate(0px,0px)}94%{transform:translate(0px,0px)}100%{transform:translate(2.4px,-4px)}}
+.bot--star .b-head{transform-origin:80px 120px;transform:translate(0px,0px) rotate(2deg);animation:b-star-head 5.6s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-star-head{0%{transform:translate(0px,0px) rotate(2deg)}20%{transform:translate(0px,0px) rotate(2deg)}26%{transform:translate(0px,5px) rotate(0deg);animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}35%{transform:translate(0px,-7px) rotate(1deg);animation-timing-function:cubic-bezier(0.5,0,0.8,0.4)}43%{transform:translate(0px,5px) rotate(0deg)}50%{transform:translate(0px,0px) rotate(2deg)}72%{transform:translate(0px,0px) rotate(2deg)}84%{transform:translate(0px,0px) rotate(0deg)}100%{transform:translate(0px,0px) rotate(2deg)}}
+.bot--star .b-ant{transform-origin:87.4px 65px;transform:rotate(0deg);animation:b-star-ant 5.6s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-star-ant{0%{transform:rotate(0deg)}26%{transform:rotate(8deg)}35%{transform:rotate(-12deg)}43%{transform:rotate(12deg)}50%{transform:rotate(-7deg)}57%{transform:rotate(4deg)}64%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+.bot--star .b-eyes{transform-origin:81.4px 93.4px;transform:scale(1,1);animation:b-star-eyes 5.6s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-star-eyes{0%{transform:scale(1,1)}10.4%{transform:scale(1,1)}12%{transform:scale(1,0.08)}13.8%{transform:scale(1,1)}58.4%{transform:scale(1,1)}60%{transform:scale(1,0.08)}61.8%{transform:scale(1,1)}86.4%{transform:scale(1,1)}88%{transform:scale(1,0.08)}89.8%{transform:scale(1,1)}100%{transform:scale(1,1)}}
+.bot--nap .b-eyes{transform-origin:81.4px 93.4px;transform:scale(1,0.12);animation:b-nap-eyes 8s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-nap-eyes{0%{transform:scale(1,0.12)}58%{transform:scale(1,0.12)}61%{transform:scale(1,0.62)}69%{transform:scale(1,0.62)}72%{transform:scale(1,0.12)}100%{transform:scale(1,0.12)}}
+.bot--nap .b-look{transform:translate(0px,3.4px);animation:b-nap-look 8s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-nap-look{0%{transform:translate(0px,3.4px)}60%{transform:translate(0px,3.4px)}63%{transform:translate(-3.6px,1.6px)}66%{transform:translate(3.6px,1.6px)}71%{transform:translate(0px,3.4px)}100%{transform:translate(0px,3.4px)}}
+.bot--nap .b-head{transform-origin:80px 120px;transform:translate(0px,3px) rotate(5deg);animation:b-nap-head 8s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-nap-head{0%{transform:translate(0px,3px) rotate(5deg)}14%{transform:translate(0px,7px) rotate(6deg)}28%{transform:translate(0px,3px) rotate(5deg)}42%{transform:translate(0px,7px) rotate(6deg)}56%{transform:translate(0px,3px) rotate(5deg)}62%{transform:translate(0px,0px) rotate(1deg)}69%{transform:translate(0px,0px) rotate(1deg)}80%{transform:translate(0px,7px) rotate(6deg)}100%{transform:translate(0px,3px) rotate(5deg)}}
+.bot--nap .b-ant{transform-origin:87.4px 65px;transform:rotate(8deg);animation:b-nap-ant 8s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-nap-ant{0%{transform:rotate(8deg)}14%{transform:rotate(13deg)}28%{transform:rotate(8deg)}42%{transform:rotate(13deg)}56%{transform:rotate(8deg)}61%{transform:rotate(-5deg)}68%{transform:rotate(0deg)}80%{transform:rotate(13deg)}100%{transform:rotate(8deg)}}
+.bot--nap .b-z1{transform:translate(-6px,8px);opacity:0;animation:b-nap-z1 8s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-nap-z1{0%{transform:translate(-6px,8px);opacity:0;animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}10%{transform:translate(0px,0px);opacity:1}34%{transform:translate(2px,-4px);opacity:1}46%{transform:translate(4px,-10px);opacity:0}100%{transform:translate(4px,-10px);opacity:0}}
+.bot--nap .b-z2{transform:translate(-6px,8px);opacity:0;animation:b-nap-z2 8s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-nap-z2{0%{transform:translate(-6px,8px);opacity:0}10%{transform:translate(-6px,8px);opacity:0;animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}20%{transform:translate(0px,0px);opacity:1}40%{transform:translate(2px,-4px);opacity:1}50%{transform:translate(4px,-10px);opacity:0}100%{transform:translate(4px,-10px);opacity:0}}
+.bot--nap .b-z3{transform:translate(-6px,8px);opacity:0;animation:b-nap-z3 8s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-nap-z3{0%{transform:translate(-6px,8px);opacity:0}20%{transform:translate(-6px,8px);opacity:0;animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}30%{transform:translate(0px,0px);opacity:1}46%{transform:translate(2px,-4px);opacity:1}56%{transform:translate(4px,-10px);opacity:0}100%{transform:translate(4px,-10px);opacity:0}}
+.bot--cut .b-bolt{opacity:0;animation:b-cut-bolt 5.2s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-cut-bolt{0%{opacity:0;animation-timing-function:cubic-bezier(0,0,1,1)}10%{opacity:0;animation-timing-function:cubic-bezier(0,0,1,1)}11%{opacity:1;animation-timing-function:cubic-bezier(0,0,1,1)}15%{opacity:0.1;animation-timing-function:cubic-bezier(0,0,1,1)}17%{opacity:1;animation-timing-function:cubic-bezier(0,0,1,1)}24%{opacity:0;animation-timing-function:cubic-bezier(0,0,1,1)}56%{opacity:0;animation-timing-function:cubic-bezier(0,0,1,1)}57%{opacity:1;animation-timing-function:cubic-bezier(0,0,1,1)}65%{opacity:0;animation-timing-function:cubic-bezier(0,0,1,1)}100%{opacity:0;animation-timing-function:cubic-bezier(0,0,1,1)}}
+.bot--cut .b-plug{transform:translate(0px,0px);animation:b-cut-plug 5.2s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-cut-plug{0%{transform:translate(0px,0px)}11%{transform:translate(0px,0px);animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}14%{transform:translate(-2.4px,0px)}22%{transform:translate(0px,0px)}57%{transform:translate(0px,0px);animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}60%{transform:translate(-2px,0px)}68%{transform:translate(0px,0px)}100%{transform:translate(0px,0px)}}
+.bot--cut .b-body{transform-origin:78px 144px;transform:rotate(0deg);animation:b-cut-body 5.2s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-cut-body{0%{transform:rotate(0deg)}11%{transform:rotate(0deg)}13%{transform:rotate(-1.8deg)}16%{transform:rotate(1.6deg)}19%{transform:rotate(-1deg)}23%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+.bot--cut .b-look{transform:translate(5px,4.4px);animation:b-cut-look 5.2s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-cut-look{0%{transform:translate(5px,4.4px)}30%{transform:translate(5px,4.4px)}40%{transform:translate(-3px,0px)}48%{transform:translate(-3px,0px)}55%{transform:translate(5px,4.4px)}100%{transform:translate(5px,4.4px)}}
+.bot--cut .b-head{transform-origin:80px 120px;transform:translate(0px,3px) rotate(6deg);animation:b-cut-head 5.2s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-cut-head{0%{transform:translate(0px,3px) rotate(6deg)}11%{transform:translate(0px,3px) rotate(6deg);animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}15%{transform:translate(0px,-1px) rotate(3deg)}26%{transform:translate(0px,3px) rotate(6deg)}34%{transform:translate(0px,2px) rotate(2deg)}40%{transform:translate(0px,2px) rotate(-3deg)}48%{transform:translate(0px,2px) rotate(-3deg)}56%{transform:translate(0px,3px) rotate(6deg)}66%{transform:translate(0px,3px) rotate(6deg)}72%{transform:translate(0px,3px) rotate(2deg)}78%{transform:translate(0px,3px) rotate(8deg)}84%{transform:translate(0px,3px) rotate(3deg)}90%{transform:translate(0px,3px) rotate(6deg)}100%{transform:translate(0px,3px) rotate(6deg)}}
+.bot--cut .b-ant{transform-origin:87.4px 65px;transform:rotate(16deg);animation:b-cut-ant 5.2s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-cut-ant{0%{transform:rotate(16deg)}11%{transform:rotate(16deg);animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}14%{transform:rotate(-10deg)}18%{transform:rotate(20deg)}24%{transform:rotate(12deg)}32%{transform:rotate(16deg)}57%{transform:rotate(16deg);animation-timing-function:cubic-bezier(0.2,0.7,0.3,1)}60%{transform:rotate(4deg)}66%{transform:rotate(20deg)}76%{transform:rotate(16deg)}100%{transform:rotate(16deg)}}
+.bot--cut .b-eyes{transform-origin:81.4px 93.4px;transform:scale(1,0.8);animation:b-cut-eyes 5.2s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-cut-eyes{0%{transform:scale(1,0.8)}12%{transform:scale(1,0.8)}14%{transform:scale(1,1.12)}24%{transform:scale(1,0.8)}42%{transform:scale(1,0.8)}43.6%{transform:scale(1,0.08)}45.4%{transform:scale(1,0.8)}86%{transform:scale(1,0.8)}87.6%{transform:scale(1,0.08)}89.4%{transform:scale(1,0.8)}100%{transform:scale(1,0.8)}}
+.bot--roll .b-shift{transform:translate(-22px,0px);animation:b-roll-shift 1.9s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-roll-shift{0%{transform:translate(-22px,0px)}50%{transform:translate(22px,0px)}100%{transform:translate(-22px,0px)}}
+.bot--roll .b-body{transform-origin:78px 144px;transform:rotate(-15deg);animation:b-roll-body 1.9s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-roll-body{0%{transform:rotate(-15deg)}50%{transform:rotate(15deg)}100%{transform:rotate(-15deg)}}
+.bot--roll .b-head{transform-origin:80px 120px;transform:rotate(11deg);animation:b-roll-head 1.9s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-roll-head{0%{transform:rotate(11deg)}50%{transform:rotate(-11deg)}100%{transform:rotate(11deg)}}
+.bot--roll .b-look{transform:translate(4px,0px);animation:b-roll-look 1.9s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-roll-look{0%{transform:translate(4px,0px)}44%{transform:translate(5px,0px)}56%{transform:translate(-5px,0px)}94%{transform:translate(-5px,0px)}100%{transform:translate(4px,0px)}}
+.bot--roll .b-ant{transform-origin:87.4px 65px;transform:rotate(12deg);animation:b-roll-ant 1.9s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-roll-ant{0%{transform:rotate(12deg)}25%{transform:rotate(-10deg)}50%{transform:rotate(-12deg)}75%{transform:rotate(10deg)}100%{transform:rotate(12deg)}}
+.bot--roll .b-eyes{transform-origin:81.4px 93.4px;transform:scale(1,1);animation:b-roll-eyes 1.9s cubic-bezier(0.45,0.05,0.55,0.95) infinite}@keyframes b-roll-eyes{0%{transform:scale(1,1)}48.4%{transform:scale(1,1)}50%{transform:scale(1,0.08)}51.8%{transform:scale(1,1)}100%{transform:scale(1,1)}}
+.bot * { animation-delay: var(--t, 0s) !important; }
+/* 看着鼠标：眼睛跟过去，别的动作照旧；打瞌睡的先醒过来 */
+.bot.is-watching .b-look { animation: none; transform: translate(var(--lx, 0), var(--ly, 0)); transition: transform 160ms ease-out; }
+.bot--nap.is-watching .b-eyes, .bot--nap.is-watching .b-head, .bot--nap.is-watching .b-ant { animation: none; transform: none; transition: transform 220ms ease-out; }
+.bot--nap.is-watching .b-z { animation: none; opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .bot * { animation: none !important; } }
+
+/* 空状态：机器人 + 一句话 + 一个能往下走的按钮 */
+.bt-empty { display: flex; flex-direction: column; align-items: center; padding: 28px 20px 44px; text-align: center; }
+.bt-empty .bot { width: 220px; height: auto; }
+.bt-empty h3 { margin-top: 14px; font-size: 16px; font-weight: 600; line-height: 24px; color: var(--ink-0); text-wrap: balance; }
+.bt-empty p { margin-top: 4px; font-size: 13px; line-height: 20px; color: var(--ink-3); text-wrap: balance; }
+.bt-acts { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 16px; }
+.bt-empty.is-sm { padding: 24px 12px; }
+.bt-empty.is-sm .bot { width: 156px; }
+.bt-empty.is-sm p { margin-top: 10px; }
+.ind-none { padding: 4px 8px 10px; text-align: center; }
+.ind-none .bot { width: 112px; height: auto; margin: 0 auto 6px; }
+
+/* 骨架 */
+.sk { display: block; height: 12px; border-radius: 6px; background: linear-gradient(100deg, #EDF1F7 38%, #F8FAFD 50%, #EDF1F7 62%) 0 0 / 220% 100%; animation: sk-sheen 1.5s ease-in-out infinite; }
+@keyframes sk-sheen { from { background-position: 120% 0; } to { background-position: -60% 0; } }
+.sk-month { height: 28.8px; padding-top: 6px; }
+.sk-card { display: flex; gap: 14px; height: 168px; padding: 18px 0 0; }
+.sk-card.no-d { height: 144px; }
+.sk-card + .sk-card, .sk-row + .sk-row { border-top: 1px solid var(--line-base); }
+.sk-card > div, .sk-row > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding-top: 2px; }
+.sk-ico { flex: none; height: 40px; border-radius: 10px; }
+.sk-t { height: 16px; }
+.sk-card p { display: flex; gap: 28px; margin-top: 6px; }
+.sk-v { height: 36px; }
+.sk-row { display: flex; gap: 20px; height: 97px; padding: 15px 0 0; }
+.sk-row > div:first-child { flex: 0 0 92px; }
+.digest-row.is-sk { pointer-events: none; }
+.digest-row.is-sk > span { display: flex; align-items: center; min-height: 20px; }
+.digest-row.is-sk .digest-right { justify-content: flex-end; }
+.digest-row .sk { background-image: linear-gradient(100deg, rgb(120 146 190 / 18%) 38%, rgb(255 255 255 / 50%) 50%, rgb(120 146 190 / 18%) 62%); }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+
+/* 列表最底下：小球左右滚 = 正在取后面的 */
+.feed-more { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 76px; font-size: 13px; color: var(--ink-3); }
+.feed-more .bot { width: 66px; height: auto; flex: none; }
+.feed-more.is-error .bot { width: 104px; }
+.feed-end { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--ink-3); }
+
+/* ==================== 类别一排停在顶上 ==================== */
+/* 标题行、类别、筛选、列表都直接排在情报流里，类别那一排才能一路停住；放得下时类别和筛选仍在同一行 */
+#streamSection { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 16px; }
+#streamSection > .fh, #streamSection > .feed-body { flex: 0 0 100%; min-width: 0; }
+.feed-body { padding-top: 10px; }
+.fbar2 { display: contents; }
+.fh-tabs { position: sticky; top: 0; z-index: 4; margin: 4px 0; padding: 5px 0; min-width: 0; }
+.fh-tabs.is-stuck::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -16px; width: calc(100cqw + 32px); background: var(--paper); }
+.ic-month { top: var(--stick, 0px); }
+.cp-date { top: calc(var(--stick, 0px) + 4px); }
+@container feed (max-width: 760px) { .fh-tabs.is-stuck::before { left: -12px; width: calc(100cqw + 24px); } }
+/* 当前条件下没有情报的类别：变灰，仍能点 */
+.fh-tab.is-empty:not([aria-pressed="true"]) { color: #7A879D; }
+.fh-tab.is-empty:not([aria-pressed="true"]):hover { color: var(--ink-1); }
+
+/* ==================== 搜索：标出搜到的词 ==================== */
+.hit { padding: 0 1px; border-radius: 3px; background: var(--mark-bg); color: inherit; }
+.ic-why { display: flex; align-items: baseline; gap: 8px; max-width: 100%; margin-top: 6px; font-size: 13px; line-height: 20px; color: var(--ink-2); text-align: left; }
+.ic-why-k { flex: none; font-size: 12px; color: var(--ink-3); }
+.ic-why-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ic-why:hover .ic-why-t { color: var(--arcoblue-6); }
+.cp-row .ic-why { margin: 0 0 2px; font-size: 12px; }
+
+/* ==================== 灰字加深一档 ==================== */
+.ic-fact-v.is-absent, .dv-fact-v.is-absent { color: var(--ink-3); }
+.ind-subrow { color: var(--ink-1); }
+.ind-row.is-empty:not([aria-current="true"]), .ind-row.is-empty .ind-n, .ind-subrow.is-empty:not([aria-current="true"]), .ind-subrow.is-empty .ind-n { color: #7A879D; }
+.ind-subrow[aria-current="true"] { color: var(--arcoblue-6); }
+.ind-subrow[aria-current="true"] .ind-n { color: var(--arcoblue-6); }
 </style>
 </head>
 <body>
@@ -1577,6 +1828,8 @@ select.fh-ctl {
   <footer class="arco-modal-footer" id="dialogFoot"></footer>
 </dialog>
 
+<!-- 曙光机器人的零件（照写报告首页那只画的矢量版），各处空状态共用 -->
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><radialGradient id="btGlass" cx=".4" cy=".36" r=".68"><stop offset="0" stop-color="#FBFCFF"/><stop offset=".5" stop-color="#EEF2F9"/><stop offset=".84" stop-color="#E0E6F2"/><stop offset="1" stop-color="#EDF1F8"/></radialGradient><radialGradient id="btShade"><stop offset="0" stop-color="#C3CDE0" stop-opacity=".85"/><stop offset=".55" stop-color="#CDD6E6" stop-opacity=".45"/><stop offset="1" stop-color="#D5DCEA" stop-opacity="0"/></radialGradient><radialGradient id="btLight"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".75"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient><linearGradient id="btBowl" x1=".36" y1="0" x2=".56" y2="1"><stop offset="0" stop-color="#F6F9FE"/><stop offset=".3" stop-color="#EAEEF7"/><stop offset=".68" stop-color="#DBE2EF"/><stop offset="1" stop-color="#CAD3E4"/></linearGradient><radialGradient id="btHead" gradientUnits="userSpaceOnUse" cx="66" cy="70" r="66"><stop offset="0" stop-color="#4C5D76"/><stop offset=".22" stop-color="#33435A"/><stop offset=".5" stop-color="#1C2939"/><stop offset=".8" stop-color="#101B28"/><stop offset="1" stop-color="#0A141E"/></radialGradient><linearGradient id="btEdge" gradientUnits="userSpaceOnUse" x1="36" y1="98" x2="122" y2="98"><stop offset="0" stop-color="#A9B8D0" stop-opacity=".9"/><stop offset=".22" stop-color="#8C9DB8" stop-opacity=".35"/><stop offset=".55" stop-color="#8C9DB8" stop-opacity="0"/><stop offset=".86" stop-color="#8C9DB8" stop-opacity=".12"/><stop offset="1" stop-color="#A9B8D0" stop-opacity=".5"/></linearGradient><radialGradient id="btGloss"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".98"/><stop offset=".34" stop-color="#F4F7FD" stop-opacity=".74"/><stop offset=".7" stop-color="#C9D6EC" stop-opacity=".2"/><stop offset="1" stop-color="#C9D6EC" stop-opacity="0"/></radialGradient><linearGradient id="btEarL" gradientUnits="userSpaceOnUse" x1="33" y1="85" x2="40" y2="102"><stop offset="0" stop-color="#A3B1C9"/><stop offset=".3" stop-color="#4B5C75"/><stop offset=".62" stop-color="#1A2636"/><stop offset="1" stop-color="#0C1722"/></linearGradient><linearGradient id="btEarR" gradientUnits="userSpaceOnUse" x1="119" y1="100" x2="124" y2="115"><stop offset="0" stop-color="#6E7F9A"/><stop offset=".35" stop-color="#2B394E"/><stop offset="1" stop-color="#0E1926"/></linearGradient><radialGradient id="btFloor"><stop offset="0" stop-color="#8FA1C0" stop-opacity=".5"/><stop offset=".6" stop-color="#A9B8D2" stop-opacity=".2"/><stop offset="1" stop-color="#A9B8D2" stop-opacity="0"/></radialGradient><clipPath id="btBall"><circle cx="78" cy="83" r="60.6"/></clipPath><g id="btBack"><circle cx="78" cy="83" r="61" fill="url(#btGlass)"/><g clip-path="url(#btBall)"><ellipse cx="58" cy="50" rx="44" ry="17" transform="rotate(-36 58 50)" fill="url(#btShade)" opacity=".72"/><ellipse cx="121" cy="76" rx="20" ry="42" transform="rotate(-12 121 76)" fill="url(#btShade)" opacity=".9"/><ellipse cx="98" cy="33" rx="30" ry="12" transform="rotate(20 98 33)" fill="url(#btShade)" opacity=".28"/><ellipse cx="37" cy="44" rx="40" ry="12" transform="rotate(-44 37 44)" fill="url(#btLight)" opacity=".95"/><ellipse cx="46" cy="72" rx="26" ry="9" transform="rotate(-44 46 72)" fill="url(#btLight)" opacity=".7"/><ellipse cx="24" cy="86" rx="9" ry="26" fill="url(#btLight)" opacity=".8"/></g></g><g id="btAntenna" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M87.4 67C87.6 59.6 94 57.4 100.6 53.4L88.9 46" stroke="#101A27" stroke-width="9.6"/><path d="M87.4 66C87.7 59.6 94 57.3 100.3 53.2L89 46.1" stroke="#172334" stroke-width="7.8"/><path d="M87.2 66C87.6 59.5 94 57 100 52.9L89.1 46" stroke="#1F2D42" stroke-width="5.6"/><path d="M89.4 45.8 98.6 51.6" stroke="#2F3F57" stroke-width="4"/><path d="M89.8 45.8 97.6 50.7" stroke="#465873" stroke-width="2"/><path d="M85.4 61.8C86.4 59 89.6 57 93 55.4" stroke="#3E4F69" stroke-width="2.6"/><path d="M85.2 61.4C86.2 59 88.6 57.2 91.4 55.9" stroke="#8292AE" stroke-width="1.1"/><path d="M86.9 43.5C87.6 42.9 88.6 42.8 89.4 43.1" stroke="#B9C6DC" stroke-width="1.3" opacity=".9"/></g><g id="btSkull"><path d="M27.6 97.4C29 89.8 34.6 86 41 86L46 108 32 106C29 103 27 100.4 27.6 97.4Z" fill="url(#btEarL)"/><path d="M36.2 100.6C38.6 84 54.6 63.4 77 63.4 99.6 63.4 117.6 79 122 101.4 123.4 112 122 124 116 130L46 126C38 118 35.4 108 36.2 100.6Z" fill="url(#btHead)"/><g fill="none" stroke="url(#btEdge)"><path d="M39.4 102C41.8 86.4 56 66.4 77 66.4 97.4 66.4 114.4 81 118.8 102" stroke-width="6" opacity=".3"/><path d="M38.2 101.4C40.6 85.6 55.6 65.2 77 65.2 98.2 65.2 115.6 80.2 120 101.8" stroke-width="3.4" opacity=".38"/><path d="M37.3 101C39.6 84.8 55.2 64.2 77 64.2 99 64.2 116.6 79.6 121.1 101.6" stroke-width="1.5" opacity=".6"/></g><ellipse cx="66" cy="73" rx="19" ry="7.4" transform="rotate(-27 66 73)" fill="url(#btGloss)" opacity=".92"/><path d="M112.6 116C113.4 108 116.6 101.2 122.2 101.2 127 101.2 129.4 105.4 129 110.6L126 122 113 122Z" fill="url(#btEarR)"/><path d="M118.6 104.6C120 103.2 121.8 102.8 123.2 103.2" fill="none" stroke="#C6D2E6" stroke-width="1.7" stroke-linecap="round" opacity=".8"/></g><g id="btEyes" fill="#FFFFFF"><rect x="65.8" y="82.9" width="7" height="16.6" rx="3.5" transform="rotate(14 69.3 91.2)"/><rect x="90.1" y="87.1" width="7" height="17.2" rx="3.5" transform="rotate(12 93.6 95.7)"/></g><g id="btFront"><path d="M17.9 92.6C45 106.6 74 115.2 102 115.2 116 115.2 127 111.4 134.9 105.2A61 61 0 0 1 17.9 92.6Z" fill="url(#btBowl)"/><g clip-path="url(#btBall)"><ellipse cx="106" cy="133" rx="34" ry="15" transform="rotate(-20 106 133)" fill="url(#btShade)" opacity=".8"/><ellipse cx="52" cy="113" rx="26" ry="5" transform="rotate(16 52 113)" fill="url(#btLight)" opacity=".7"/></g><path d="M18.4 93.2C45 106.8 74 115.6 102 115.6 116 115.6 127 111.8 134.4 106" fill="none" stroke="#FFFFFF" stroke-width="2"/></g><g id="btRim" fill="none"><circle cx="78" cy="83" r="60.7" stroke="#CBD6E8" stroke-opacity=".5" stroke-width=".7"/><circle cx="78" cy="83" r="58.6" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="3"/><circle cx="78" cy="83" r="59.6" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="1.2"/></g><linearGradient id="btSolid" x1=".6" y1="1" x2=".4" y2="0"><stop offset="0" stop-color="#97A3BD"/><stop offset="1" stop-color="#4F5F76"/></linearGradient><linearGradient id="btFade" gradientUnits="userSpaceOnUse" x1="230" y1="0" x2="252" y2="0"><stop offset="0" stop-color="#5C6C85"/><stop offset="1" stop-color="#5C6C85" stop-opacity="0"/></linearGradient><clipPath id="btLens"><circle r="21"/></clipPath></defs></svg>
 <div class="arco-message-stack" id="messageStack" aria-live="polite" aria-atomic="true"></div>
 
 <script>
@@ -1618,47 +1871,57 @@ select.fh-ctl {
   const icon = (name, size = 14) =>
     `<svg class="ico ico-${size}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[name] || ''}</svg>`;
 
-  const TYPES = ['政策动向', '技术进展', '企业布局', '科研动向', '产业观察'];
+  const TYPES = ['论文', '专利', '企业与机构', '人才', '科研项目', '研究报告', '政策', '投融资', '产业与经济', '新闻资讯'];
+  // 每个类别管哪些情报（照 V2 原型，鼠标停在类别上看）
+  const TYPE_HINT = { '论文': '中外文论文发表', '专利': '专利权转移', '企业与机构': '招聘和招采结果', '人才': '学者任职变动', '科研项目': '境内外项目立项', '研究报告': '科技报告、行业研报与评论', '政策': '境内外政策发布', '投融资': '企业融资', '产业与经济': '宏观指标更新', '新闻资讯': '基地建设、行业观察、性能测试、产品展示和成果发布' };
   const TYPE_ICONS = { '政策动向': 'landmark', '技术进展': 'file-badge', '企业布局': 'building-2', '科研动向': 'book-open', '产业观察': 'network' };
   const CLUSTERS = '人工智能 半导体与集成电路 机器人 新能源 低空经济与空天 智能网联汽车 高性能材料 高端装备与仪器 智能传感器 软件与信息服务 超高清视频显示 网络与通讯 智能终端 数字创意 现代时尚 安全节能环保 大健康 生物医药 高端医疗器械 海洋产业'.split(' ');
   const FUTURE = '智能机器人 前沿新材料 量子信息 合成生物 光载信息 细胞与基因 脑科学与脑机工程 深地深海'.split(' ');
   const INDUSTRIES = CLUSTERS.concat(FUTURE);
-  const FORMATS = ['生料情报', '结论产品', '指标更新', 'AI 分析', '预警'];
+  const FORMATS = ['原始情报', '指标', '分析结论'];
   const industryLabel = x => ({ '集成电路制造': '半导体与集成电路', '生命健康': '大健康' })[x] || x;
 
   const DATA = [
-    {"id":0,"date":"2026-10-19","event":"完成","type":"企业布局","topic":"未标注","area":"未标注","industries":[],"title":"上海芯际无限完成 Pre-A 轮融资","desc":"智元创新、国元股权和合肥包河创新投资私募基金参与本轮融资。","take":"三家机构共同参与早期融资，可跟踪后续业务合作。统计融资规模时，这笔金额仍待核实。","signal":[{"label":"融资轮次","value":"Pre-A 轮","field":"funding_round","idx":0},{"label":"融资金额","value":"资料未列明","field":"funding_amount","idx":0},{"label":"投资方","value":"智元创新、国元股权等 3 家","field":"investors_name","idx":0}],"evidence":[{"src":"融资记录","date":"2026-10-19","stamp":"2026-10-23 15:44:23","name":"上海芯际无限智能科技有限公司 · Pre-A 轮融资","code":"","label":"完成","excerpt":"融资企业 上海芯际无限智能科技有限公司 · 融资轮次 Pre-A 轮 · 融资金额 资料未列明 · 投资方 智元创新（上海）科技股份有限公司、国元股权投资有限公司、合肥包河创新投资私募基金管理有限公司"}],"kind":"企业融资"},
-    {"id":1,"date":"2026-10-10","event":"完成","type":"企业布局","topic":"集成电路制造","area":"企业所在地 · 莆田市","industries":["集成电路制造"],"title":"福联集成电路完成 10 亿元 B 轮融资","desc":"福联位于福建莆田，从事集成电路制造。安徽红土创业投资等 14 家机构参与本轮融资。","take":"这笔融资可计入半导体行业融资规模。判断是否带来扩产，还要核对资金用途和设备订单。","signal":[{"label":"融资轮次","value":"B 轮","field":"funding_round","idx":0},{"label":"融资金额","value":"10 亿元","field":"funding_amount","idx":0},{"label":"投资方","value":"安徽红土创业投资等 14 家","field":"investors_name","idx":0}],"evidence":[{"src":"融资记录","date":"2026-10-10","stamp":"2026-10-23 15:44:23","name":"福建省福联集成电路有限公司 · B 轮融资","code":"","label":"完成","excerpt":"融资企业 福建省福联集成电路有限公司 · 融资轮次 B 轮 · 融资金额 10 亿元 · 投资方 安徽红土创业投资管理有限公司等 14 家（仅列首家）"},{"src":"机构基本信息","date":"2015-10-16","stamp":"2026-10-15 17:38:15","name":"福建省福联集成电路有限公司","code":"","label":"注册","excerpt":"福建省 · 莆田市 · 集成电路制造"}],"kind":"企业融资"},
-    {"id":2,"date":"2026-10-08","event":"报道","type":"企业布局","topic":"机器人","area":"项目地点 · 阿拉木图","industries":["机器人"],"title":"优必选计划在阿拉木图建设首个海外机器人生产基地","desc":"盖世汽车资讯报道，拟建基地主要面向教育和服务领域。采矿、能源与物流仍属于讨论中的应用场景。","take":"建厂计划透露了海外生产意向。判断项目能否落地，可跟踪建设许可、开工和首批交付。","signal":[{"label":"项目地点","value":"阿拉木图","field":"abstract","idx":0},{"label":"项目阶段","value":"计划建设","field":"title","idx":0},{"label":"应用领域","value":"教育与服务","field":"abstract","idx":0}],"evidence":[{"src":"盖世汽车资讯","date":"2026-10-08","stamp":"2026-10-13 15:00:08","name":"优必选将在阿拉木图建设首个境外机器人生产基地","code":"","label":"报道","excerpt":"在哈萨克斯坦—中国投资论坛期间，哈萨克斯坦总统托卡耶夫会见优必选副总裁钟永，支持优必选在阿拉木图建设其境外首个机器人生产基地，产品主要面向教育和服务领域。双方还探讨了机器人技术在采矿、石油天然气及大型物流设施中的应用，以及建立联合能力中心和教育合作机制。同时，优必选近期在欧洲、日韩等市场获得超 5000 万元海外订单，产品包括 Walker C1 和优世界 U1 等机器人。"}],"kind":"基地建设"},
-    {"id":3,"format":"AI 分析","date":"2026-10-08","event":"报道","type":"产业观察","topic":"人工智能","area":"未标注","industries":["人工智能"],"title":"智能体应用走向跨平台协同，安全评测增加算力需求","desc":"中财网同日两篇报道分别讨论智能体应用入口和安全评估。后者提到持续评测、轨迹回放等计算场景。","take":"评估智能体成本时，建议分别核算推理、评测和回放开销。两篇报道来自同一家媒体。","signal":[{"label":"应用场景","value":"跨平台协同","field":"abstract","idx":0},{"label":"评测活动","value":"持续评测","field":"abstract","idx":1}],"evidence":[{"src":"中财网","date":"2026-10-08","stamp":"2026-10-13 14:55:33","name":"AI Agent 入口战升级 腾讯阿里成生态主导者","code":"","label":"报道","excerpt":"AI 产业正从单纯模型竞争转向 Agent 生态建设，Agent 成为新流量入口。OpenAI、Anthropic 等发布新品或筹备上市，加速应用层布局。腾讯、阿里凭借生态、用户与支付优势，在跨平台协同、广告重分配等场景占据先发主导权。国产开源模型推动价格下探，促进 AI 营销、AI 视频等商业化落地。"},{"src":"中财网","date":"2026-10-08","stamp":"2026-10-13 14:55:43","name":"AI 智能体崛起倒逼安全升级 安全投入催生算力新需求","code":"","label":"报道","excerpt":"AI 风险已从内容生成扩展至智能体层级，前沿大模型完成专家级网络安全任务成功率显著提升，单模型能力随推理预算增强。AI 安全进入纵深防御阶段，覆盖训练、评估、运行全链条，涉及数据治理、权限控制、沙箱隔离、轨迹监测等多维防护。安全投入直接拉动算力需求，推动持续评测、长轨迹回放、分类器调用等高密度计算场景。"}],"kind":"行业观察"},
-    {"id":4,"date":"2026-09-28","event":"公告","type":"产业观察","topic":"未标注","area":"项目地区 · 上海市","industries":[],"title":"上海发布环同济治理智能监控服务成交公告","desc":"环同济地区的治理项目采购智能监控服务，现已发布成交公告。","take":"公告反映了公共服务采购需求，估算市场规模前应核对成交金额和服务期限。","signal":[{"label":"公告类别","value":"招标结果","field":"announcement_type","idx":0},{"label":"项目地区","value":"上海市","field":"project_region_province","idx":0},{"label":"采购内容","value":"智能监控服务","field":"title","idx":0}],"evidence":[{"src":"招采公告","date":"2026-09-28","stamp":"2026-10-17 13:52:46","name":"新增环同济治理智能监控服务项目成交公告","code":"","label":"公告","excerpt":"新增环同济治理智能监控服务项目成交公告 · 公告类别 招标结果 · 项目地区 上海市 · 采购内容 智能监控服务"}],"kind":"招采结果"},
-    {"id":5,"date":"2026-09-24","event":"报道","type":"技术进展","topic":"机器人","area":"未标注","industries":["机器人"],"title":"据报道，四足机器人 RAIBO2 单次充电完成马拉松","desc":"中国新闻网报道，机器人全程用时 4 小时 19 分 52 秒，电池容量 2016 瓦时，完赛耗能 1280 瓦时。","take":"马拉松成绩可用于观察长距离续航。评估救援场景前，还需对比负载、坡度和能耗。","signal":[{"label":"电池容量","value":"2016 瓦时","field":"abstract","idx":0},{"label":"完赛耗能","value":"1280 瓦时","field":"abstract","idx":0},{"label":"用时","value":"4 小时 19 分 52 秒","field":"abstract","idx":0}],"evidence":[{"src":"中国新闻网","date":"2026-09-24","stamp":"2026-10-13 15:02:42","name":"国际最新研发出单次充电跑完马拉松全程四足机器人 或促电池优化","code":"","label":"报道","excerpt":"国际学术期刊《自然》发表论文，韩国科学技术院研发出四足机器人 RAIBO2，在尚州马拉松赛上以 4 小时 19 分 52 秒完成全程，速度每秒 2.64 米，穿越 286 米高程变化和易滑路段。该机器人总电池容量 2016 瓦时，完赛耗能 1280 瓦时，续航里程是现有同类机器的 3 倍，平均运输成本 0.25，低于人类的 0.37。"}],"kind":"性能测试报道"},
-    {"id":6,"date":"2026-09-20","event":"报道","type":"产业观察","topic":"人工智能、生命健康、机器人","area":"未标注","industries":["人工智能","生命健康","机器人"],"title":"绘话智能展示主动式陪伴机器人「小白」","desc":"中国经济新闻网报道，「小白」能感知用户所处的环境，主动发起关怀，已在多个社区使用。","take":"这款产品展示了多模态模型在家庭陪伴中的应用。评估商业化进展，还要看付费用户数和续约率。","signal":[{"label":"产品名称","value":"陪伴机器人「小白」","field":"abstract","idx":0},{"label":"核心技术","value":"Omnia-1 多模态模型","field":"abstract","idx":0},{"label":"应用场景","value":"家庭与社区陪伴","field":"abstract","idx":0}],"evidence":[{"src":"中国经济新闻网","date":"2026-09-20","stamp":"2026-10-13 14:55:44","name":"AI 浪潮下的养老新解法：绘话智能主动式陪伴机器人亮相第八届企业科技创新发展大会","code":"","label":"报道","excerpt":"绘话智能在第八届企业科技创新发展大会上发布主动式 AI 陪伴机器人「小白」。该机器人搭载自研 Omnia-1 多模态模型，能主动感知用户环境并发起关怀，覆盖健康管理、认知症照护、数字健身及子女连接等功能。目前「小白」已覆盖全国多个社区，用户活跃度及交互数据表现良好。"}],"kind":"产品展示"},
-    {"id":7,"date":"2026-09-09","event":"报道","type":"产业观察","topic":"人工智能","area":"会议地点 · 苏州","industries":["人工智能"],"title":"苏州智能座舱大会发布 10 项科技成果","desc":"苏州市人民政府发布的会议信息提及人工智能与软硬件协同。","take":"判断这些成果能否进入量产，可对照成果清单，逐项查找车企采用或供应商定点公告。","signal":[{"label":"举办地","value":"苏州高铁新城","field":"title","idx":0},{"label":"成果数量","value":"10 项","field":"abstract","idx":0},{"label":"会期","value":"3 天","field":"abstract","idx":0}],"evidence":[{"src":"苏州市人民政府","date":"2026-09-09","stamp":"2026-10-13 14:55:07","name":"2026 国际汽车智能座舱大会在苏州高铁新城召开","code":"","label":"报道","excerpt":"2026 国际汽车智能座舱大会在苏州高铁新城召开，主题聚焦「全域 AI · 主动交互」，旨在推动智能座舱产业创新发展。大会发布了 10 项领先科技成果，涵盖 AI、软硬件协同等领域。大会为期三天，期间举行多场专题与关键技术会议。"}],"kind":"成果发布"},
-    {"id":8,"date":"2026-08-18","event":"公告","type":"产业观察","topic":"未标注","area":"项目地区 · 宁夏","industries":[],"title":"吴忠智能云算力项目公示工程建设咨询服务合同","desc":"吴忠市公示了智能云算力项目的全过程工程咨询服务合同。","take":"这份合同仅涉及工程咨询。判断算力设施建设进度，还需跟踪设备招标和机房投运公告。","signal":[{"label":"公告类别","value":"招标结果","field":"announcement_type","idx":0},{"label":"项目地区","value":"宁夏","field":"project_region_province","idx":0},{"label":"采购内容","value":"工程咨询","field":"title","idx":0}],"evidence":[{"src":"招采公告","date":"2026-08-18","stamp":"2026-10-17 13:52:46","name":"[吴忠市交易中心]吴忠市中迎盈科智能云算力项目工程建设全过程咨询服务合同信息公示","code":"","label":"公告","excerpt":"[吴忠市交易中心]吴忠市中迎盈科智能云算力项目工程建设全过程咨询服务合同信息公示 · 公告类别 招标结果 · 项目地区 宁夏 · 采购内容 工程咨询"}],"kind":"招采结果"},
-    {"id":9,"date":"2026-05-08","event":"立项","type":"科研动向","topic":"未标注","area":"未标注","industries":[],"title":"厦门理工学院获资助，开展机器人长时序任务研究","desc":"项目聚焦机器人执行长时序任务时的操作策略，相关研究已获立项。","take":"立项反映了机器人长时序任务的研究方向。评估技术成熟度，可跟踪后续论文和实机验证。","signal":[{"label":"受资助机构","value":"厦门理工学院","field":"funded_institution","idx":0},{"label":"研究内容","value":"长时序任务操作策略","field":"title","idx":0}],"evidence":[{"src":"项目立项记录","date":"2026-05-08","stamp":"2026-11-04 21:54:36","name":"面向机器人长时序任务的 VLA 操作策略及关键技术研究","code":"","label":"批准","excerpt":"承担机构 厦门理工学院 · 研究方向 长时序任务操作策略"}],"kind":"项目立项"},
-    {"id":10,"date":"2023-01-06","event":"发文","type":"政策动向","topic":"未标注","area":"政策地区 · 江苏省","industries":[],"title":"历史政策回看｜苏州人工智能产业创新集群行动计划","desc":"行动计划覆盖 2023 至 2025 年。通知标题与发文部门信息存在差异，引用前需核对原件落款。","take":"这份规划适合回顾政策演变。判断当前申报资格前，应核对有效期和后续文件。","signal":[{"label":"发文部门","value":"苏州市发展和改革委员会","field":"ministry","idx":0},{"label":"规划期","value":"2023—2025 年","field":"title","idx":0}],"evidence":[{"src":"政策文件","date":"2023-01-06","stamp":"2026-08-27 12:09:01","name":"苏州市推进数字经济时代产业创新集群发展领导小组办公室关于印发苏州市人工智能产业创新集群行动计划（2023-2025 年）的通知","code":"","label":"发布","excerpt":"各县级市（区）人民政府，苏州工业园区、苏州高新区、太仓港口管委会；市各委办局，各直属单位：现将《苏州市人工智能产业创新集群行动计划（2023-2025 年）》印发给你们，请结合实际，认真贯彻执行。"}],"kind":"政策规划"},
-    {"id":11,"date":"2026-09-17","event":"生效","type":"技术进展","topic":"未标注","area":"未标注","industries":[],"title":"河北工业职业技术大学一项专利转至北京奥奇莱博","desc":"专利权由高校转至企业，转移于 9 月 17 日生效。","take":"专利转移提供了高校成果转化线索。评估商业价值，还需核对交易金额和受让企业的产品应用。","signal":[{"label":"转出方","value":"河北工业职业技术大学","field":"transfer_before","idx":0},{"label":"受让方","value":"北京奥奇莱博科技有限公司","field":"transfer_after","idx":0}],"evidence":[{"src":"专利转移记录","date":"2026-09-17","stamp":"2026-10-20 10:15:00","name":"CN111715874B","code":"","label":"生效","excerpt":"转出方 河北工业职业技术大学 · 受让方 北京奥奇莱博科技有限公司 · 转移生效日 2026-09-17"}],"kind":"专利转移"},
-    {"id":12,"date":"2026-10-09","event":"发布","type":"企业布局","topic":"未标注","area":"工作地点 · 沧州黄骅市","industries":[],"title":"河北霍普新材料在黄骅招聘安全员","desc":"该岗位的工作地点位于沧州黄骅，现有资料未列明需求人数。","take":"单个安全员岗位不足以说明扩产。可结合该基地的生产岗位招聘和环评公示进一步判断。","signal":[{"label":"招聘企业","value":"河北霍普新材料有限公司","field":"name_cn","idx":0},{"label":"岗位","value":"安全员","field":"job_title","idx":0},{"label":"工作地点","value":"沧州黄骅","field":"work_place","idx":0}],"evidence":[{"src":"招聘记录","date":"2026-10-09","stamp":"2026-10-22 09:30:12","name":"河北霍普新材料有限公司","code":"","label":"发布","excerpt":"招聘企业 河北霍普新材料有限公司 · 岗位 安全员 · 工作地点 沧州黄骅"}],"kind":"岗位招聘"}
+    {"id":0,"date":"2026-10-19","event":"完成","type":"投融资","format":"原始情报","kind":"企业融资","topic":"未标注","area":"未标注","industries":[],"facets":{},"title":"上海芯际无限智能科技有限公司完成 Pre-A 轮融资","desc":"智元创新（上海）科技股份有限公司等 3 家机构参与本轮融资。","signal":[{"label":"融资轮次","value":"Pre-A 轮","field":"funding_round","idx":0},{"label":"融资金额","value":"资料未列明","field":"funding_amount","idx":0},{"label":"投资方","value":"3 家机构","field":"investors_name","idx":0}],"evidence":[{"src":"融资记录","date":"2026-10-19","name":"上海芯际无限智能科技有限公司 · Pre-A 轮融资","code":"","label":"完成","excerpt":"融资轮次　Pre-A 轮　·　投资方　智元创新（上海）科技股份有限公司、国元股权投资有限公司、合肥包河创新投资私募基金管理有限公司"}]},
+    {"id":1,"date":"2026-10-10","event":"完成","type":"投融资","format":"原始情报","kind":"企业融资","topic":"未标注","area":"未标注","industries":[],"facets":{},"title":"福建省福联集成电路有限公司完成 B 轮融资","desc":"本轮融资记录列出 14 家投资机构，金额币种待核实。","signal":[{"label":"融资轮次","value":"B 轮","field":"funding_round","idx":0},{"label":"融资金额","value":"币种待核实","field":"funding_amount","idx":0},{"label":"投资方","value":"安徽红土创业投资管理有限公司等 14 家","field":"investors_name","idx":0}],"evidence":[{"src":"融资记录","date":"2026-10-10","name":"福建省福联集成电路有限公司 · B 轮融资","code":"","label":"完成","excerpt":"B 轮融资。金额原值 1,000,000,000，币种字段为“元”。投资方（14 家）　安徽红土创业投资管理有限公司、深圳市创新资本投资有限公司、兴证投资管理有限公司、福建省电子信息（集团）有限责任公司、中芯聚源私募基金管理（天津）合伙企业（有限合伙）、福建省金投私募基金管理有限公司、福建省产投私募基金管理有限公司、兴银金融资产投资有限公司、莆田市涵江区兴化湾港口开发有限公司、江西江投私募基金管理有限公司、华福资本管理有限公司、福建省海洋丝路投资基金管理有限公司、惠华基金管理有限公司、福建省力合恒芯企业管理合伙企业（有限合伙）"}]},
+    {"id":2,"date":"2026-10-08","event":"报道","type":"新闻资讯","format":"原始情报","kind":"基地建设","topic":"机器人","area":"项目地点 · 阿拉木图","industries":["机器人"],"facets":{"机器人":["教育机器人","服务机器人"]},"title":"优必选计划在阿拉木图建设首个海外机器人生产基地","desc":"盖世汽车资讯报道，拟建基地的产品主要面向教育和服务领域。双方还讨论了机器人在采矿、油气和物流领域的应用。","signal":[{"label":"项目地点","value":"阿拉木图","field":"abstract","idx":0},{"label":"项目阶段","value":"计划建设","field":"title","idx":0},{"label":"应用领域","value":"教育与服务","field":"abstract","idx":0}],"evidence":[{"src":"盖世汽车资讯","date":"2026-10-08","name":"优必选将在阿拉木图建设首个境外机器人生产基地","code":"","label":"报道","excerpt":"在哈萨克斯坦—中国投资论坛期间，哈萨克斯坦总统托卡耶夫会见优必选副总裁钟永，支持优必选在阿拉木图建设其境外首个机器人生产基地，产品主要面向教育和服务领域。双方还探讨了机器人技术在采矿、石油天然气及大型物流设施中的应用，以及建立联合能力中心和教育合作机制。同时，优必选近期在欧洲、日韩等市场获得超5000万元海外订单，产品包括Walker C1和优世界U1等机器人。"}]},
+    {"id":3,"date":"2026-10-08","event":"报道","type":"新闻资讯","format":"分析结论","kind":"行业观察","topic":"人工智能","area":"未标注","industries":["人工智能"],"facets":{"人工智能":["大模型","智能体","AI 安全","AI 营销","AI 视频"]},"title":"中财网关注智能体应用与安全评测","desc":"","signal":[{"label":"应用变化","value":"智能体应用向跨平台协同拓展","field":"abstract","idx":0},{"label":"评测需求","value":"安全评测增加持续测试和长轨迹回放的算力需求","field":"abstract","idx":1}],"evidence":[{"src":"中财网","date":"2026-10-08","name":"AI Agent入口战升级 腾讯阿里成生态主导者","code":"","label":"报道","excerpt":"AI产业正从单纯模型竞争转向Agent生态建设，Agent成为新流量入口。OpenAI、Anthropic等发布新品或筹备上市，加速应用层布局。腾讯、阿里凭借生态、用户与支付优势，在跨平台协同、广告重分配等场景占据先发主导权。国产开源模型推动价格下探，促进AI营销、AI视频等商业化落地，易点天下、蓝色光标等已有收入验证。电影、游戏板块因AI提效和版号常态化受益，芒果超媒、恺英网络等进入业绩兑现观察期。"},{"src":"中财网","date":"2026-10-08","name":"AI智能体崛起倒逼安全升级 安全投入催生算力新需求","code":"","label":"报道","excerpt":"AI风险已从内容生成扩展至智能体层级，前沿大模型完成专家级网络安全任务成功率显著提升，单模型能力随推理预算增强。AI安全进入纵深防御阶段，覆盖训练、评估、运行全链条，涉及数据治理、权限控制、沙箱隔离、轨迹监测等多维防护。OpenAI因安全测试未达标取消模型发布，印证评估结果实质影响产品节奏。安全投入直接拉动算力需求，推动持续评测、长轨迹回放、分类器调用等高密度计算场景，安全成为提升单位算力利用率的关键变量。IEA预计全球数据中心用电量2030年将达945TWh，AI是核心驱动力。"}]},
+    {"id":4,"date":"2026-09-28","event":"公告","type":"企业与机构","format":"原始情报","kind":"招采结果","topic":"未标注","area":"项目地区 · 上海市","industries":[],"facets":{},"title":"新增环同济治理智能监控服务项目成交公告","desc":"","signal":[{"label":"招采阶段","value":"中标成交","field":"bidding_stage_code","idx":0},{"label":"项目地区","value":"上海市","field":"project_region_province","idx":0},{"label":"采购内容","value":"智能监控服务","field":"title","idx":0}],"evidence":[{"src":"招采公告","date":"2026-09-28","name":"新增环同济治理智能监控服务项目成交公告","code":"","label":"公告","excerpt":"阶段　中标成交　·　招标结果　·　上海市　·　新增环同济治理智能监控服务项目成交公告"}]},
+    {"id":5,"date":"2026-09-24","event":"报道","type":"新闻资讯","format":"原始情报","kind":"性能测试报道","topic":"机器人","area":"未标注","industries":["机器人"],"facets":{"机器人":["四足机器人"]},"title":"据报道，四足机器人 RAIBO2 单次充电完成马拉松","desc":"中国新闻网报道，机器人全程用时 4 小时 19 分 52 秒，电池容量 2016 瓦时，完赛耗能 1280 瓦时。","signal":[{"label":"电池容量","value":"2016 瓦时","field":"abstract","idx":0},{"label":"完赛耗能","value":"1280 瓦时","field":"abstract","idx":0},{"label":"用时","value":"4 小时 19 分 52 秒","field":"abstract","idx":0}],"evidence":[{"src":"中国新闻网","date":"2026-09-24","name":"国际最新研发出单次充电跑完马拉松全程四足机器人 或促电池优化","code":"","label":"报道","excerpt":"国际学术期刊《自然》发表论文，韩国科学技术院研发出四足机器人RAIBO2，在尚州马拉松赛上以4小时19分52秒完成全程，速度每秒2.64米，穿越286米高程变化和易滑路段。该机器人总电池容量2016瓦时，完赛耗能1280瓦时，续航里程是现有同类机器的3倍，平均运输成本0.25，低于人类的0.37，或可再跑25公里。研究旨在提升腿式机器人效率，以扩大操作范围和增强救援等场景的效用。"}]},
+    {"id":6,"date":"2026-09-20","event":"报道","type":"新闻资讯","format":"原始情报","kind":"产品展示","topic":"人工智能、生命健康、机器人","area":"未标注","industries":["人工智能","生命健康","机器人"],"facets":{"机器人":["AI 陪伴机器人"],"人工智能":["多模态模型"],"大健康":["健康管理","认知症照护","数字健身"]},"title":"绘话智能展示主动式陪伴机器人“小白”","desc":"中国经济新闻网报道，“小白”能感知用户所处的环境，主动发起关怀，已在多个社区使用。","signal":[{"label":"产品名称","value":"主动式 AI 陪伴机器人“小白”","field":"abstract","idx":0},{"label":"核心技术","value":"Omnia-1 多模态模型","field":"abstract","idx":0},{"label":"应用场景","value":"社区陪伴","field":"abstract","idx":0}],"evidence":[{"src":"中国经济新闻网","date":"2026-09-20","name":"AI浪潮下的养老新解法：绘话智能主动式陪伴机器人亮相第八届企业科技创新发展大会","code":"","label":"报道","excerpt":"绘话智能在第八届企业科技创新发展大会上发布主动式AI陪伴机器人“小白”。该机器人搭载自研Omnia-1多模态模型，能主动感知用户环境并发起关怀，覆盖健康管理、认知症照护、数字健身及子女连接等功能。其背后的Family AI计划旨在让AI成为理解家庭需求的智能成员，而非被动工具。目前“小白”已覆盖全国多个社区，用户活跃度及交互数据表现良好。"}]},
+    {"id":7,"date":"2026-09-09","event":"报道","type":"新闻资讯","format":"原始情报","kind":"成果发布","topic":"人工智能","area":"会议地点 · 苏州","industries":["人工智能"],"facets":{"人工智能":[],"智能网联汽车":["智能座舱"]},"title":"苏州高铁新城举行国际汽车智能座舱大会，发布 10 项科技成果","desc":"大会发布的成果涵盖人工智能、软硬件协同等领域。","signal":[{"label":"举办地","value":"苏州高铁新城","field":"title","idx":0},{"label":"成果数量","value":"10 项","field":"abstract","idx":0}],"evidence":[{"src":"苏州市人民政府","date":"2026-09-09","name":"2026国际汽车智能座舱大会在苏州高铁新城召开","code":"","label":"报道","excerpt":"2026国际汽车智能座舱大会在苏州高铁新城召开，主题聚焦“全域AI·主动交互”，旨在推动智能座舱产业创新发展。大会发布了10项领先科技成果，涵盖AI、软硬件协同等领域。前期举办的智能座舱OPC创意设计赛吸引了多所高校及企业参与，会上为获奖选手颁奖。大会为期三天，期间举行多场专题与关键技术会议，深入探讨全球化、场景创新等议题。苏州高铁新城将借此平台，重点发展智能座舱等产业链关键环节。"}]},
+    {"id":8,"date":"2026-08-18","event":"公告","type":"企业与机构","format":"原始情报","kind":"招采结果","topic":"未标注","area":"项目地区 · 宁夏","industries":[],"facets":{},"title":"吴忠市中迎盈科智能云算力项目公示工程建设全过程咨询服务合同","desc":"","signal":[{"label":"招采阶段","value":"合同","field":"bidding_stage_code","idx":0},{"label":"项目地区","value":"宁夏","field":"project_region_province","idx":0},{"label":"采购内容","value":"工程建设全过程咨询服务","field":"title","idx":0}],"evidence":[{"src":"招采公告","date":"2026-08-18","name":"[吴忠市交易中心]吴忠市中迎盈科智能云算力项目工程建设全过程咨询服务吴忠市中迎盈科智能云算力项目工程建设全过程咨询服务合同信息公示","code":"","label":"公告","excerpt":"阶段　合同　·　招标结果　·　宁夏　·　[吴忠市交易中心]吴忠市中迎盈科智能云算力项目工程建设全过程咨询服务吴忠市中迎盈科智能云算力项目工程建设全过程咨询服务合同信息公示"}]},
+    {"id":9,"date":"2026-05-08","event":"立项","type":"科研项目","format":"原始情报","kind":"项目立项","topic":"未标注","area":"未标注","industries":[],"facets":{"机器人":[],"智能机器人":["机器人长时序任务操作（VLA）"]},"title":"面向机器人长时序任务的VLA操作策略及关键技术研究获批","desc":"","signal":[{"label":"受资助机构","value":"厦门理工学院","field":"funded_institution","idx":0}],"evidence":[{"src":"项目立项记录","date":"2026-05-08","name":"面向机器人长时序任务的VLA操作策略及关键技术研究","code":"","label":"立项","excerpt":"受资助机构　厦门理工学院　·　项目名称　面向机器人长时序任务的VLA操作策略及关键技术研究"}]},
+    {"id":10,"date":"2023-01-06","event":"发布","type":"政策","format":"原始情报","kind":"政策规划","topic":"未标注","area":"政策地区 · 江苏省","industries":[],"facets":{"人工智能":[]},"title":"苏州印发人工智能产业创新集群行动计划（2023—2025 年）","desc":"通知标题中的机构与记录中的发文部门不一致，发文部门待核实。","signal":[{"label":"发文部门","value":"待核实","field":"ministry","idx":0},{"label":"规划期","value":"2023—2025 年","field":"title","idx":0}],"evidence":[{"src":"政策文件","date":"2023-01-06","name":"苏州市推进数字经济时代产业创新集群发展领导小组办公室关于印发苏州市人工智能产业创新集群行动计划（2023-2025 年）的通知","code":"","label":"发布","excerpt":"发文部门记录为「苏州市发展和改革委员会」，与通知标题中的机构不一致。各县级市（区）人民政府，苏州工业园区、苏州高新区、太仓港口管委会；市各委办局，各直属单位:\n现将《苏州市人工智能产业创新集群行动计划（2023-2025年）》印发给你们，请结合实际，认真贯彻执行。"}]},
+    {"id":11,"date":"2026-09-17","event":"生效","type":"专利","format":"原始情报","kind":"专利转移","topic":"未标注","area":"未标注","industries":[],"facets":{},"title":"专利 CN111715874B 发生权利转移","desc":"","signal":[{"label":"转出方","value":"河北工业职业技术大学","field":"transfer_before.name","idx":0},{"label":"受让方","value":"北京奥奇莱博科技有限公司","field":"transfer_after.name","idx":0}],"evidence":[{"src":"专利转移记录","date":"2026-09-17","name":"专利 CN111715874B 发生权利转移","code":"","label":"生效","excerpt":"专利公开号　CN111715874B　·　转出方　河北工业职业技术大学　·　受让方　北京奥奇莱博科技有限公司　·　生效日　2026-09-17"}]},
+    {"id":12,"date":"2026-10-09","event":"发布","type":"企业与机构","format":"原始情报","kind":"岗位招聘","topic":"未标注","area":"工作地点 · 沧州黄骅市","industries":[],"facets":{},"title":"河北霍普新材料有限公司招聘安全员","desc":"","signal":[{"label":"岗位","value":"安全员","field":"job_title","idx":0},{"label":"工作地点","value":"沧州黄骅市","field":"work_place","idx":0}],"evidence":[{"src":"招聘记录","date":"2026-10-09","name":"河北霍普新材料有限公司招聘安全员","code":"","label":"发布","excerpt":"工作地点　沧州黄骅市河北霍普新材料有限公司2楼"}]},
+    {"id":13,"date":"2021-08-20","event":"立项","type":"科研项目","format":"原始情报","kind":"境外项目立项","topic":"未标注","area":"国外","industries":[],"facets":{},"title":"Compact Isotopic Raman Multigas Trace Detection System","desc":"美国国家科学基金会资助南佛罗里达大学开展多气体痕量检测系统研究。","signal":[{"label":"受资助机构","value":"University of South Florida","field":"funded_institution","idx":0},{"label":"所在国家","value":"美国","field":"funded_country","idx":0},{"label":"项目来源","value":"美国国家科学基金会(NSF)","field":"project_source","idx":0}],"evidence":[{"src":"境外项目记录","date":"2021-08-20","name":"Compact Isotopic Raman Multigas Trace Detection System","code":"","label":"立项","excerpt":"受资助机构 University of South Florida　·　所在国家 美国　·　项目来源 美国国家科学基金会(NSF)"}]},
+    {"id":14,"date":"2014-09-26","event":"发布","type":"政策","format":"原始情报","kind":"境外政策发布","topic":"大健康","area":"国外","industries":["大健康"],"facets":{"大健康":[]},"title":"National Health (Efficient Funding of Chemotherapy) Special Arrangement Amendment Instrument 2014 (No. 9) (No. PB 78 of 2014)","desc":"澳大利亚发布化疗经费专项安排修订文件。","signal":[{"label":"发布机构","value":"Department of Health, Disability and Ageing","field":"organ","idx":0},{"label":"实施区域","value":"澳大利亚","field":"region","idx":0}],"evidence":[{"src":"境外政策文件","date":"2014-09-26","name":"National Health (Efficient Funding of Chemotherapy) Special Arrangement Amendment Instrument 2014 (No. 9) (No. PB 78 of 2014)","code":"","label":"发布","excerpt":"发布机构 Department of Health, Disability and Ageing　·　实施区域 澳大利亚"}]},
+    {"id":15,"date":"2021-12","event":"数据期","type":"产业与经济","format":"指标","kind":"宏观指标更新","topic":"未标注","area":"国外","industries":[],"facets":{},"title":"印度向东亚和太平洋地区发展中经济体的商品出口占比","desc":"","signal":[{"label":"指标值","value":"13.52%","field":"index_value + unit_use","idx":0},{"label":"统计地区","value":"印度","field":"area_code","idx":0},{"label":"统计口径","value":"当年累计","field":"dim_dur","idx":0}],"evidence":[{"src":"世界银行","date":"2021-12","name":"印度向东亚和太平洋地区发展中经济体的商品出口占比","code":"","label":"数据期","excerpt":"印度 · 2021 年 12 月　向东亚和太平洋地区发展中经济体的商品出口(占商品出口总额的百分比)　原值 13.51838812%，按当年累计统计。"}]},
+    {"id":16,"date":"2009-09","event":"任职起始","type":"人才","format":"原始情报","kind":"学者任职","topic":"未标注","area":"未标注","industries":[],"facets":{},"title":"李毅波的任职经历","desc":"","signal":[{"label":"任职机构","value":"中南大学","field":"org_name_zh","idx":0},{"label":"职务","value":"讲师","field":"position_zh","idx":0},{"label":"任期","value":"2009.09 — 2014.09","field":"start_time + end_time","idx":0}],"evidence":[{"src":"学者工作经历","date":"2009-09","name":"李毅波的任职经历","code":"","label":"任职起始","excerpt":"李毅波　·　中南大学讲师　·　2009 年 9 月至 2014 年 9 月"}]},
+    {"id":17,"date":"2012-12-31","event":"编制","type":"研究报告","format":"原始情报","kind":"科技报告","topic":"生物医药","area":"未标注","industries":["生物医药"],"facets":{"生物医药":[]},"title":"靶向癌蛋白CIP2A的新型小分子抑制剂的筛选及作用机理研究","desc":"","signal":[{"label":"来源机构","value":"国家自然科学基金委员会","field":"source_org","idx":0},{"label":"报告类型","value":"最终报告","field":"report_type","idx":0}],"evidence":[{"src":"国家自然科学基金委员会","date":"2012-12-31","name":"靶向癌蛋白CIP2A的新型小分子抑制剂的筛选及作用机理研究","code":"","label":"编制","excerpt":"来源机构 国家自然科学基金委员会　·　报告类型 最终报告"}]},
+    {"id":18,"date":"2024-06-01","event":"发表","type":"论文","format":"原始情报","kind":"论文发表","topic":"机器人","area":"未标注","industries":["机器人"],"facets":{"机器人":[]},"title":"基于改进深度双Q网络的移动机器人路径规划算法","desc":"","signal":[{"label":"出版物","value":"信息与控制","field":"publication_zh_name","idx":0},{"label":"论文类型","value":"期刊论文","field":"paper_type","idx":0}],"evidence":[{"src":"信息与控制","date":"2024-06-01","name":"基于改进深度双Q网络的移动机器人路径规划算法","code":"","label":"发表","excerpt":"出版物 信息与控制　·　论文类型 期刊论文　·　DOI 10.13976/j.cnki.xk.2024.3090"}]},
+    {"id":19,"date":"2021-05-23","event":"发布","type":"研究报告","format":"分析结论","kind":"行业研报与评论","topic":"新能源","area":"未标注","industries":["新能源"],"facets":{"新能源":[]},"title":"长江证券周报关注海外光伏需求","desc":"","signal":[{"label":"研报机构","value":"长江证券","field":"title","idx":0},{"label":"内容类型","value":"行业研究","field":"name","idx":0}],"evidence":[{"src":"VSAT Broker Industry Research","date":"2021-05-23","name":"电气设备行业：不容忽视的光伏海外需求高景气－周报-长江证券","code":"","label":"发布","excerpt":"研报机构　长江证券（原题署名）　·　行业研究　·　报告日期 2021-05-23"}]}
   ];
 
-  const SUMMARIES = [
-    '芯际无限完成 Pre-A 轮融资，三家机构参与，金额待核实',
-    '福联完成 10 亿元 B 轮融资，资金投向仍待确认',
-    '优必选计划在阿拉木图建厂，开工时间待确认',
-    '智能体持续评测带来的算力成本值得单独核算',
-    '上海智能监控服务成交，合同金额不能直接计入设备支出',
-    '四足机器人跑完马拉松，单次测试尚难推算日常续航',
-    '绘话智能展示陪伴机器人，规模交付仍待验证',
-    '苏州智能座舱大会发布十项成果，落地情况值得跟踪',
-    '吴忠算力项目公示工程咨询合同，设备采购规模待核实',
-    '厦门理工学院机器人长时序研究获立项',
-    '苏州规划覆盖 2023 至 2025 年，可作为历史对照',
-    '高校专利向企业转移，产业化进度待跟踪',
-    '河北霍普在黄骅招聘安全员，尚无扩产证据'
-  ];
 
-  const MAPPING = DATA.map(d => [...new Set(d.industries.map(industryLabel))]);
+  // 细分方向：目录和归类照 V2 原型（产业分类版）
+  const CATALOG = {"人工智能": ["大模型", "生成式人工智能", "机器学习", "智能体", "AI 安全", "多模态模型", "AI 营销", "AI 视频", "基础层"], "半导体与集成电路": ["半导体材料", "半导体设备", "封测"], "机器人": ["四足机器人", "AI 陪伴机器人", "教育机器人", "服务机器人", "零部件", "整机集成"], "新能源": ["海洋能", "太阳能"], "低空经济与空天": ["空天飞行器", "卫星通信服务", "通用航空运营", "火箭发射与测控", "航空装备", "通用航空服务", "低空配套业"], "智能网联汽车": ["智能座舱"], "高端装备与仪器": ["工程机械", "电梯"], "软件与信息服务": ["系统设计", "数据中心集成", "运维服务", "网络安全", "大数据分析平台", "云服务", "IT 规划", "工业大数据应用", "行业大数据应用", "大数据重点产品", "数据管理及服务", "信息技术服务"], "超高清视频显示": ["服务层"], "智能终端": ["核心元器件与零部件"], "数字创意": ["技术设备"], "安全节能环保": ["自然植被恢复", "农业外来入侵物种监测与防治", "环境保护及污染治理服务", "节能装备", "节能材料", "环保监测仪器及电子设备"], "大健康": ["早期诊断", "多模态影像数据融合", "健康管理", "认知症照护", "数字健身", "生命健康服务"], "高端医疗器械": ["原材料", "医用耗材", "医疗器械制造"], "海洋产业": ["海洋科学技术支持", "船舶检测", "海洋相关产业"], "智能机器人": ["机器人长时序任务操作（VLA）"], "前沿新材料": ["本征铁电体", "3D打印用材料制造", "纳米材料制造"], "量子信息": ["量子精密测量"], "合成生物": ["平台层"], "脑科学与脑机工程": ["脑机交互", "脑科学研究"]};
+  const MAPPING = DATA.map(d => [...new Set([...Object.keys(d.facets || {}), ...d.industries.map(industryLabel)])]);
+  const subsOf = (d, ind) => (d.facets && d.facets[ind]) || [];
+  // 地域：只按这件事发生的地点算，不从机构名称猜（照 V2）
+  const AREA_PATHS = {
+    '国外': ['国外'],
+    '项目地点 · 阿拉木图': ['国外', '哈萨克斯坦', '阿拉木图'],
+    '项目地区 · 上海市': ['国内', '上海市'],
+    '会议地点 · 苏州': ['国内', '江苏省', '苏州市'],
+    '项目地区 · 宁夏': ['国内', '宁夏'],
+    '政策地区 · 江苏省': ['国内', '江苏省'],
+    '工作地点 · 沧州黄骅市': ['国内', '河北省', '沧州市', '黄骅市']
+  };
+  const placesOf = d => AREA_PATHS[d.area] || [];
+  // 只有年月的日期（指标的数据期、任职起始）写成「12 月」
+  const shortDate = d => d.date.length > 7 ? d.date.slice(5) : `${Number(d.date.slice(5, 7))} 月`;
   const BATCHES = new Map();
   for (const entry of DATA) {
     for (const r of entry.evidence) {
@@ -1690,8 +1953,19 @@ select.fh-ctl {
 
   let primaryView = 'workbench';
   let briefFolded = false;
-  let compact = false;
-  let oldestFirst = false;
+  let compact = !!(db.view && db.view.compact);   // 紧凑、排序记住上次的选择
+  let openRow = -1;        // 紧凑列表里就地展开的那一条
+  let oldestFirst = !!(db.view && db.view.oldestFirst);
+  // 加载：第一次进来出骨架；一次出 8 条，滚到底再取后面的；断网就出「没加载出来」
+  const PAGE = 8;
+  let phase = 'loading';   // loading / ready / error
+  let shown = PAGE;
+  let more = '';           // '' / loading / error（加载更多）
+  let loadTimer = 0, moreTimer = 0;
+  // 看各种状态：网址后面加 ?state=loading（一直加载）、error（第一次没加载出来）、more-error（加载更多失败），点「重新加载」就恢复
+  let demo = '';
+  try { demo = (`${location.search}${location.hash}`.match(/state=([a-z-]+)/) || [])[1] || ''; } catch {}
+  const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
   let filterOpen = false;
   let subQuery = '';
   let drawer = null;
@@ -1700,67 +1974,84 @@ select.fh-ctl {
   const emptyFilter = () => ({
     type: '全部',
     industry: '全部',
+    sub: '全部',
     format: '全部',
     period: '全部时间',
     start: '',
     end: '',
-    onlyUnread: false,
+    area: '全部',
     onlySaved: false,
     q: ''
   });
   let filter = emptyFilter();
+  // 细分只在它所属的产业下算数，换了产业自动回到“整个产业”
+  const activeSub = () => (CATALOG[filter.industry] || []).includes(filter.sub) ? filter.sub : '全部';
 
   const esc = t => String(t).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
   const isUnread = d => !db.read.includes(d.id);
+
+  /* ==================== 曙光机器人：空状态、加载、出错都由它来说 ==================== */
+  // 场景：seek 搜不到 / sift 条件下没有 / listen 还没有情报 / star 还没收藏 / nap 最近看过为空 / cut 没加载出来 / roll 加载更多
+  const BOT = {"seek":["0 0 240 176","<ellipse class=\"b-floor\" cx=\"120\" cy=\"162\" rx=\"48\" ry=\"6\" fill=\"url(#btFloor)\"/><g transform=\"translate(42 14)\"><g class=\"b-body\"><use href=\"#btBack\"/><g clip-path=\"url(#btBall)\"><g class=\"b-head\"><g class=\"b-ant\"><use href=\"#btAntenna\"/><\/g><use href=\"#btSkull\"/><g class=\"b-look\"><g class=\"b-eyes\"><use href=\"#btEyes\"/><\/g><\/g><\/g><\/g><use href=\"#btFront\"/><use href=\"#btRim\"/><\/g><\/g><g class=\"b-lens\"><g clip-path=\"url(#btLens)\"><circle r=\"21\" fill=\"#F1F5FB\"/><g class=\"b-lensin\"><g transform=\"translate(42 14)\"><g class=\"b-body\"><use href=\"#btBack\"/><g clip-path=\"url(#btBall)\"><g class=\"b-head\"><g class=\"b-ant\"><use href=\"#btAntenna\"/><\/g><use href=\"#btSkull\"/><g class=\"b-look\"><g class=\"b-eyes\"><use href=\"#btEyes\"/><\/g><\/g><\/g><\/g><use href=\"#btFront\"/><use href=\"#btRim\"/><\/g><\/g><\/g><circle r=\"21\" fill=\"#fff\" opacity=\".1\"/><\/g><circle r=\"22.8\" fill=\"none\" stroke=\"url(#btSolid)\" stroke-width=\"5\"/><path d=\"M18.4 18.4 30 30\" stroke=\"url(#btSolid)\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M-14.4-7.6A16.3 16.3 0 0 1-4.6-15.6\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.8\" stroke-linecap=\"round\" opacity=\".85\"/><\/g>"],"sift":["0 0 240 176","<ellipse class=\"b-floor\" cx=\"120\" cy=\"162\" rx=\"48\" ry=\"6\" fill=\"url(#btFloor)\"/><g transform=\"translate(42 14)\"><g class=\"b-body\"><use href=\"#btBack\"/><g clip-path=\"url(#btBall)\"><g class=\"b-head\"><g class=\"b-ant\"><use href=\"#btAntenna\"/><\/g><use href=\"#btSkull\"/><g class=\"b-look\"><g class=\"b-eyes\"><use href=\"#btEyes\"/><\/g><\/g><\/g><\/g><use href=\"#btFront\"/><use href=\"#btRim\"/><\/g><\/g><g class=\"b-c1\"><g transform=\"scale(1.24)\"><rect x=\"-15\" y=\"-19\" width=\"30\" height=\"38\" rx=\"5\" fill=\"#fff\" stroke=\"#C3CEDF\"/><rect x=\"-9.5\" y=\"-13\" width=\"9\" height=\"9\" rx=\"2.4\" fill=\"url(#btSolid)\" opacity=\".8\"/><rect x=\"-9.5\" y=\"0\" width=\"19\" height=\"2.6\" rx=\"1.3\" fill=\"#C6D0E0\"/><rect x=\"-9.5\" y=\"5.4\" width=\"19\" height=\"2.6\" rx=\"1.3\" fill=\"#D8E0EC\"/><rect x=\"-9.5\" y=\"10.8\" width=\"11\" height=\"2.6\" rx=\"1.3\" fill=\"#D8E0EC\"/><\/g><\/g><g class=\"b-c2\"><g transform=\"scale(1.24)\"><rect x=\"-15\" y=\"-19\" width=\"30\" height=\"38\" rx=\"5\" fill=\"#fff\" stroke=\"#C3CEDF\"/><rect x=\"-9.5\" y=\"-13\" width=\"9\" height=\"9\" rx=\"2.4\" fill=\"url(#btSolid)\" opacity=\".8\"/><rect x=\"-9.5\" y=\"0\" width=\"19\" height=\"2.6\" rx=\"1.3\" fill=\"#C6D0E0\"/><rect x=\"-9.5\" y=\"5.4\" width=\"19\" height=\"2.6\" rx=\"1.3\" fill=\"#D8E0EC\"/><rect x=\"-9.5\" y=\"10.8\" width=\"11\" height=\"2.6\" rx=\"1.3\" fill=\"#D8E0EC\"/><\/g><\/g>"],"listen":["0 0 240 176","<ellipse class=\"b-floor\" cx=\"120\" cy=\"162\" rx=\"48\" ry=\"6\" fill=\"url(#btFloor)\"/><g transform=\"translate(42 14)\"><g class=\"b-body\"><use href=\"#btBack\"/><g transform=\"translate(89 46)\"><circle class=\"b-w b-w1\" r=\"14\" fill=\"none\" stroke=\"#8FA1C1\" stroke-width=\"2.2\"/><circle class=\"b-w b-w2\" r=\"14\" fill=\"none\" stroke=\"#8FA1C1\" stroke-width=\"2.2\"/><circle class=\"b-w b-w3\" r=\"14\" fill=\"none\" stroke=\"#8FA1C1\" stroke-width=\"2.2\"/><\/g><g clip-path=\"url(#btBall)\"><g class=\"b-head\"><g class=\"b-ant\"><use href=\"#btAntenna\"/><\/g><use href=\"#btSkull\"/><g class=\"b-look\"><g class=\"b-eyes\"><use href=\"#btEyes\"/><\/g><\/g><\/g><\/g><use href=\"#btFront\"/><use href=\"#btRim\"/><\/g><\/g>"],"star":["0 -14 240 210","<ellipse class=\"b-floor\" cx=\"120\" cy=\"182\" rx=\"48\" ry=\"6\" fill=\"url(#btFloor)\"/><g transform=\"translate(42 34)\"><g class=\"b-body\"><use href=\"#btBack\"/><g clip-path=\"url(#btBall)\"><g class=\"b-head\"><g class=\"b-ant\"><use href=\"#btAntenna\"/><\/g><use href=\"#btSkull\"/><g class=\"b-look\"><g class=\"b-eyes\"><use href=\"#btEyes\"/><\/g><\/g><\/g><\/g><use href=\"#btFront\"/><use href=\"#btRim\"/><\/g><\/g><g transform=\"translate(146 28)\"><g class=\"b-star\"><path d=\"M0-12.4 3.5-4.5 12.1-3.7 5.6 2 7.5 10.4 0 6 -7.5 10.4 -5.6 2 -12.1-3.7 -3.5-4.5Z\" fill=\"url(#btSolid)\" opacity=\".55\" stroke=\"url(#btSolid)\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path class=\"b-lit\" d=\"M0-12.4 3.5-4.5 12.1-3.7 5.6 2 7.5 10.4 0 6 -7.5 10.4 -5.6 2 -12.1-3.7 -3.5-4.5Z\" fill=\"#FF7D00\" stroke=\"#FF7D00\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><\/g><g class=\"b-spark\"><path d=\"M-2.8 -15.8L-3.8 -21.7\" stroke=\"#FF9A3D\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M10.7 -11.9L14.7 -16.3\" stroke=\"#FF9A3D\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M16.0 1.1L21.9 1.5\" stroke=\"#FF9A3D\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M-14.6 6.5L-20.1 8.9\" stroke=\"#FF9A3D\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M-14.1 -7.5L-19.4 -10.3\" stroke=\"#FF9A3D\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><\/g><\/g>"],"nap":["0 0 240 176","<ellipse class=\"b-floor\" cx=\"120\" cy=\"162\" rx=\"48\" ry=\"6\" fill=\"url(#btFloor)\"/><g transform=\"translate(42 14)\"><g class=\"b-body\"><use href=\"#btBack\"/><g clip-path=\"url(#btBall)\"><g class=\"b-head\"><g class=\"b-ant\"><use href=\"#btAntenna\"/><\/g><use href=\"#btSkull\"/><g class=\"b-look\"><g class=\"b-eyes\"><use href=\"#btEyes\"/><\/g><\/g><\/g><\/g><use href=\"#btFront\"/><use href=\"#btRim\"/><\/g><\/g><g transform=\"translate(172 50) scale(0.8)\"><g class=\"b-z b-z1\"><path d=\"M-4-5H4L-4 5H4\" fill=\"none\" stroke=\"#8E9DB8\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/g><\/g><g transform=\"translate(186 32) scale(1.05)\"><g class=\"b-z b-z2\"><path d=\"M-4-5H4L-4 5H4\" fill=\"none\" stroke=\"#8E9DB8\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/g><\/g><g transform=\"translate(203 12) scale(1.3)\"><g class=\"b-z b-z3\"><path d=\"M-4-5H4L-4 5H4\" fill=\"none\" stroke=\"#8E9DB8\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/g><\/g>"],"cut":["-10 0 260 176","<ellipse class=\"b-floor\" cx=\"120\" cy=\"162\" rx=\"48\" ry=\"6\" fill=\"url(#btFloor)\"/><path d=\"M158 144C166 154 172 157 181 157\" fill=\"none\" stroke=\"#5C6C85\" stroke-width=\"4\" stroke-linecap=\"round\"/><g class=\"b-plug\"><rect x=\"179\" y=\"148.6\" width=\"16.4\" height=\"16.8\" rx=\"4.2\" fill=\"url(#btSolid)\"/><path d=\"M196 153.2H202.4M196 160.8H202.4\" stroke=\"#7E8DA8\" stroke-width=\"3\" stroke-linecap=\"round\"/><\/g><rect x=\"213\" y=\"147.4\" width=\"17.6\" height=\"19.2\" rx=\"4.6\" fill=\"url(#btSolid)\"/><path d=\"M230.6 157C240 157 246 158 262 164\" fill=\"none\" stroke=\"url(#btFade)\" stroke-width=\"4\"/><g transform=\"translate(42 14)\"><g class=\"b-body\"><use href=\"#btBack\"/><g clip-path=\"url(#btBall)\"><g class=\"b-head\"><g class=\"b-ant\"><use href=\"#btAntenna\"/><\/g><use href=\"#btSkull\"/><g class=\"b-look\"><g class=\"b-eyes\"><use href=\"#btEyes\"/><\/g><\/g><\/g><\/g><use href=\"#btFront\"/><use href=\"#btRim\"/><\/g><\/g><g class=\"b-bolt\" fill=\"none\" stroke=\"#FF9A3D\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M203.4 137.6 206 143.6M211.6 134.6 210.6 142M196.4 141.4 200.6 145.4\"/><\/g>"],"roll":["0 0 200 160","<g class=\"b-shift\"><ellipse cx=\"100\" cy=\"149\" rx=\"42\" ry=\"5.5\" fill=\"url(#btFloor)\"/><g transform=\"translate(22 2)\"><g class=\"b-body\"><use href=\"#btBack\"/><g clip-path=\"url(#btBall)\"><g class=\"b-head\"><g class=\"b-ant\"><use href=\"#btAntenna\"/><\/g><use href=\"#btSkull\"/><g class=\"b-look\"><g class=\"b-eyes\"><use href=\"#btEyes\"/><\/g><\/g><\/g><\/g><use href=\"#btFront\"/><use href=\"#btRim\"/><\/g><\/g><\/g>"]};
+  // 动画按同一个时钟走：列表重画时接着原来的动作，不会从头跳一下
+  const bot = scene => `<svg class="bot bot--${scene}" viewBox="${BOT[scene][0]}" style="--t:-${(Math.round(performance.now()) / 1000 % 600).toFixed(2)}s" aria-hidden="true" focusable="false">${BOT[scene][1]}</svg>`;
+  const softBtn = (label, act, v = '') => `<button type="button" class="arco-btn arco-btn-outline arco-btn-sm" data-act="${act}" data-v="${esc(v)}">${esc(label)}</button>`;
+  const mainBtn = (label, act, v = '') => `<button type="button" class="arco-btn arco-btn-primary arco-btn-sm" data-act="${act}" data-v="${esc(v)}">${esc(label)}</button>`;
+  const linkBtn = (label, act, v = '') => `<button type="button" class="arco-link" data-act="${act}" data-v="${esc(v)}">${esc(label)}</button>`;
+  const emptyBox = (scene, title, sub = '', acts = '') => `
+    <div class="bt-empty" role="status">${bot(scene)}<h3>${esc(title)}</h3>${sub ? `<p>${esc(sub)}</p>` : ''}${acts ? `<div class="bt-acts">${acts}</div>` : ''}</div>`;
   const isSaved = id => db.saved.includes(id);
   const isWarehoused = id => db.warehoused.includes(id);
   const isSubscribed = name => db.subs.includes(name);
   const cardSector = d => MAPPING[d.id].includes(filter.industry) ? filter.industry : (MAPPING[d.id][0] || '');
   const sectorCount = name => DATA.filter(d => MAPPING[d.id].includes(name)).length;
-  const isMetricVal = (val, field) => val !== '资料未列明' && (field === 'funding_amount' || /\d+\s*(亿元|瓦时|项)/.test(val));
+  const isMetricVal = (val, field) => val !== '资料未列明' && (field === 'funding_amount' || /\d+\s*(亿元|瓦时|项|%)/.test(val));
 
   const countActiveFilters = () =>
     (filter.type !== '全部' ? 1 : 0) +
     (filter.industry !== '全部' && !isSubscribed(filter.industry) ? 1 : 0) +
     (filter.format !== '全部' ? 1 : 0) +
     (filter.period !== '全部时间' ? 1 : 0) +
-    (filter.onlyUnread ? 1 : 0) +
+    (filter.area !== '全部' ? 1 : 0) +
     (filter.onlySaved ? 1 : 0);
 
   const calendarDay = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' });
   const inPeriod = d => {
     if (filter.period === '全部时间') return true;
+    if (d.date.length < 10) return false;   // 只有年月的，按天的时间段对不上
     if (filter.period === '自定义日期') return (!filter.start || d.date >= filter.start) && (!filter.end || d.date <= filter.end);
     const base = Math.max(Date.parse(calendarDay()), Date.parse(DATA[0].date));
     const days = (base - Date.parse(d.date)) / 86400000;
     return days >= 0 && days < (Number(filter.period.match(/\d+/)?.[0]) || 1);
   };
 
-  const matchBase = d => {
-    if (filter.type !== '全部' && d.type !== filter.type) return false;
+  const qWords = () => filter.q.trim().split(/\s+/).filter(Boolean);
+  // 搜索词都在这条情报里（标题、摘要、关键信息、产业、原始资料……）
+  const hitQ = d => {
+    const hay = [
+      d.title, d.kind, d.type, d.desc, d.topic, d.area,
+      ...d.signal.flatMap(x => [x.label, x.value]),
+      ...d.evidence.flatMap(r => [r.src, r.name, r.excerpt]),
+      ...MAPPING[d.id], ...Object.values(d.facets || {}).flat()
+    ].join(' ').toLowerCase();
+    return qWords().every(w => hay.includes(w.toLowerCase()));
+  };
+  const matchBase = (d, skip) => {
+    if (skip !== 'type' && filter.type !== '全部' && d.type !== filter.type) return false;
     if (filter.industry !== '全部' && !MAPPING[d.id].includes(filter.industry)) return false;
-    if (filter.format !== '全部' && (d.format || '生料情报') !== filter.format) return false;
+    if (activeSub() !== '全部' && !subsOf(d, filter.industry).includes(filter.sub)) return false;
+    if (filter.format !== '全部' && (d.format || '原始情报') !== filter.format) return false;
+    if (filter.area !== '全部' && !placesOf(d).includes(filter.area)) return false;
     if (!inPeriod(d)) return false;
-    if (filter.q.trim()) {
-      const hay = [
-        d.title, d.kind, d.type, d.desc, d.take, d.topic, d.area,
-        ...d.signal.flatMap(x => [x.label, x.value]),
-        ...d.evidence.flatMap(r => [r.src, r.name, r.excerpt]),
-        ...MAPPING[d.id]
-      ].join(' ').toLowerCase();
-      if (!filter.q.trim().toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
-    }
-    return true;
+    return hitQ(d);
   };
 
+  // 智料仓里放收藏的；情报流里勾了「只看收藏」也一样
+  const passes = (d, skip) => ((primaryView !== 'vault' && !filter.onlySaved) || isSaved(d.id)) && matchBase(d, skip);
+  // 这个类别在当前的产业、搜索和筛选下有没有情报：没有就变灰
+  const typeHas = t => DATA.some(d => d.type === t && passes(d, 'type'));
   const getFilteredList = () => {
-    const list = DATA.filter(d => {
-      if (primaryView === 'vault') return (isWarehoused(d.id) || isSaved(d.id)) && matchBase(d);
-      if (!matchBase(d)) return false;
-      if (filter.onlyUnread && !isUnread(d)) return false;
-      if (filter.onlySaved && !isSaved(d.id)) return false;
-      return true;
-    });
+    const list = DATA.filter(d => passes(d));
     list.sort((a, b) => oldestFirst ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date));
     return list;
   };
@@ -1784,7 +2075,11 @@ select.fh-ctl {
     }
     stack.innerHTML = '';
     stack.appendChild(el);
-    setTimeout(() => { if (el.isConnected) el.remove(); }, 3000);
+    let t = 0;
+    const arm = () => { clearTimeout(t); t = setTimeout(() => { if (el.isConnected) el.remove(); }, undoLabel ? 5200 : 3000); };
+    el.onpointerenter = () => clearTimeout(t);
+    el.onpointerleave = arm;
+    arm();
   };
 
   let supportsDisplayTransition;
@@ -1802,6 +2097,23 @@ select.fh-ctl {
   }
   const supportsTopLayerExit = () => window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay();
   const dialog = document.getElementById('modalDialog');
+  // 只管键盘：用鼠标点的不动焦点，免得冒出焦点框
+  let byKey = false, opener = null, modalOpener = null, drawerWasOpen = false;
+  document.addEventListener('keydown', () => { byKey = true; }, true);
+  document.addEventListener('pointerdown', () => { byKey = false; }, true);
+  const focusKey = () => {
+    const a = document.activeElement;
+    if (!a || a === document.body || !a.closest) return null;
+    const box = a.closest('#streamSection, #personalRail, #heroSection, #drawerBody, #drawerFoot');
+    if (a.id) return { id: a.id };
+    return box && a.dataset.act ? { box: box.id, act: a.dataset.act, v: a.dataset.v ?? null } : null;
+  };
+  const refocus = k => {
+    if (!k) return;
+    const el = k.id ? document.getElementById(k.id)
+      : [...document.querySelectorAll(`#${k.box} button[data-act="${k.act}"]`)].find(x => (x.dataset.v ?? null) === k.v);
+    el?.focus?.({ preventScroll: true });
+  };
   async function closeModal() {
     if (!dialog.open) return;
     if (!supportsTopLayerExit()) {
@@ -1824,7 +2136,7 @@ select.fh-ctl {
     if (primaryView === 'workbench') wb.setAttribute('aria-current', 'page');
     vt.toggleAttribute('aria-current', primaryView === 'vault');
     if (primaryView === 'vault') vt.setAttribute('aria-current', 'page');
-    const vCount = new Set([...db.warehoused, ...db.saved]).size;
+    const vCount = db.saved.length;
     document.getElementById('vaultCountBadge').textContent = vCount ? String(vCount) : '';
 
     const tabs = [
@@ -1886,17 +2198,28 @@ select.fh-ctl {
   function renderPersonalRail() {
     const rail = document.getElementById('personalRail');
     const inVault = primaryView === 'vault';
-    const pool = inVault ? DATA.filter(d => isWarehoused(d.id) || isSaved(d.id)) : DATA;
+    const pool = inVault ? DATA.filter(d => isSaved(d.id)) : DATA;
     const hitOf = name => d => name === '全部' || MAPPING[d.id].includes(name);
+    // 选中的产业下面挂细分方向
+    const subsBlock = name => (CATALOG[name] || []).length ? `
+        <div class="ind-subs" role="group" aria-label="${esc(name)}的细分方向">${CATALOG[name].map(x => {
+          const n = pool.filter(d => subsOf(d, name).includes(x)).length;
+          return `
+          <button type="button" class="ind-subrow ${n ? '' : 'is-empty'}" data-act="pick-sub" data-v="${esc(x)}" aria-current="${activeSub() === x}">
+            <span class="ind-name">${esc(x)}</span>
+            <span class="ind-n">${n}</span>
+          </button>`;
+        }).join('')}
+        </div>` : '';
     const row = (name, label = name) => {
-      const n = pool.filter(hitOf(name)).length;
-      const unread = !inVault && pool.some(d => hitOf(name)(d) && isUnread(d));
+      const n = pool.filter(hitOf(name)).length, ok = phase === 'ready';
+      const picked = filter.industry === name;
+      const whole = picked && activeSub() === '全部';
       return `
-        <button type="button" class="ind-row ${n ? '' : 'is-empty'}" data-act="pick-ind" data-v="${esc(name)}" aria-current="${filter.industry === name}">
+        <button type="button" class="ind-row ${n || !ok ? '' : 'is-empty'} ${picked && !whole ? 'is-parent' : ''}" data-act="pick-ind" data-v="${esc(name)}" aria-current="${whole}">
           <span class="ind-name" title="${esc(label)}">${esc(label)}</span>
-          ${unread ? '<span class="ind-dot" aria-label="有未读"></span>' : ''}
-          <span class="ind-n">${n}</span>
-        </button>`;
+          <span class="ind-n">${ok ? n : ''}</span>
+        </button>` + (picked ? subsBlock(name) : '');
     };
     // 20+8 里没订阅的，收在「其他产业」里，选法和上面一样；订阅仍只在「管理」里改
     const others = INDUSTRIES.filter(x => !isSubscribed(x));
@@ -1912,7 +2235,7 @@ select.fh-ctl {
       </div>
       ${row('全部', '全部情报')}
       ${db.subs.map(x => row(x)).join('')}
-      ${db.subs.length ? '' : '<p class="ind-empty">还没有订阅产业。点右上角「管理」挑几个</p>'}
+      ${db.subs.length ? '' : `<div class="ind-empty ind-none">${bot('listen')}<p>还没有订阅产业，点右上角「管理」挑几个</p></div>`}
       <div class="ind-sep" role="presentation"></div>
       <button type="button" class="ind-more" data-act="toggle-others" aria-expanded="${othersOpen}">
         <span class="ind-name">其他产业</span>
@@ -2252,14 +2575,14 @@ select.fh-ctl {
   const clipWatch = new ResizeObserver(es => es.forEach(e => markClipped(e.target)));
   function renderHeroBrief(list) {
     const box = document.getElementById('heroSection');
-    if (primaryView === 'vault') { box.innerHTML = ''; digestGlass.mount(null); return; }
+    if (primaryView === 'vault' || phase === 'error') { box.innerHTML = ''; digestGlass.mount(null); return; }
     // 速览不跟着左边的产业、筛选、搜索变：固定从我订阅的产业里挑 3 条（订阅里不够 3 条就从全部里挑）
     const mine = DATA.filter(d => MAPPING[d.id].some(isSubscribed));
     list = (mine.length >= 3 ? mine : DATA).slice().sort((a, b) => b.date.localeCompare(a.date));
 
     const priority = d =>
       (MAPPING[d.id].some(isSubscribed) ? 3 : 0) +
-      (d.signal.some(x => x.field === 'funding_amount' && x.value !== '资料未列明') ? 2 : 0) +
+      (d.signal.some(x => x.field === 'funding_amount' && !['资料未列明', '币种待核实'].includes(x.value)) ? 2 : 0) +
       (d.signal.length === 3 ? 1 : 0) -
       (d.kind === '岗位招聘' ? 3 : 0) -
       Math.floor((Date.parse(list[0]?.date) - Date.parse(d.date)) / 604800000);
@@ -2267,7 +2590,6 @@ select.fh-ctl {
     const lines = ranked.filter((d, i) => ranked.findIndex(x => x.kind === d.kind) === i);
     for (const x of ranked) if (!lines.includes(x)) lines.push(x);
     const highlights = lines.slice(0, 3);
-    const latestBatch = BATCHES.get(LATEST_DAY);
 
     box.innerHTML = `
       <div class="digest-card">
@@ -2278,10 +2600,6 @@ select.fh-ctl {
               <span class="digest-ico">${icon('sparkles', 12)}</span>
               <span>情报速览</span>
             </h1>
-            <span class="digest-meta">
-              <span>${LATEST_DAY} 更新 ${latestBatch ? latestBatch.stories.size : 0} 条</span>
-              <button type="button" class="arco-link" data-act="open-updates">更新详情 ${icon('chevron-right', 12)}</button>
-            </span>
           </div>
           <button type="button" class="digest-toggle" data-act="toggle-brief" aria-expanded="${!briefFolded}">
             <span>${briefFolded ? '展开' : '收起'}</span>
@@ -2290,14 +2608,15 @@ select.fh-ctl {
         </div>
         ${briefFolded ? '' : `
           <div class="digest-list">
-            ${highlights.map(d => {
+            ${phase === 'loading' ? [46, 34, 52].map(w => `
+                <div class="digest-row is-sk"><span class="digest-sector"><i class="sk" style="width:58px"></i></span><span class="digest-text"><i class="sk" style="width:${w}%"></i></span><span class="digest-right"><i class="sk" style="width:36px"></i></span></div>`).join('') : highlights.map(d => {
               const sec = MAPPING[d.id].find(isSubscribed) || MAPPING[d.id][0] || d.type;
               return `
                 <button type="button" class="digest-row" data-act="open-detail" data-v="${d.id}">
                   <span class="digest-sector" title="${esc(sec)}">${esc(sec)}</span>
-                  <span class="digest-text">${esc(SUMMARIES[d.id])}</span>
+                  <span class="digest-text">${esc(d.title)}</span>
                   <span class="digest-right">
-                    <time datetime="${d.date}">${d.date.slice(5)}</time>
+                    <time datetime="${d.date}">${shortDate(d)}</time>
                     <span class="digest-go">${icon('arrow-up-right', 12)}</span>
                   </span>
                 </button>
@@ -2312,20 +2631,25 @@ select.fh-ctl {
   }
 
   /* ==================== 6. 情报流：标题行、筛选行、卡片 ==================== */
-  const PERIODS = ['全部时间', '今天', '近 7 天', '近 30 天', '自定义日期'];
-  // 五个情报方向的面性图标（24 画板，灰色渐变填色，镂空处白色）
+  const PERIODS = ['全部时间', '今天', '近 7 天', '近 30 天', '近 90 天', '自定义日期'];
+  // 十个情报类别的面性图标（24 画板，灰色渐变填色，镂空处白色）
   const TYPE_SOLID = {
-    '政策动向': '<path d="M11.1 2.6a1.8 1.8 0 0 1 1.8 0l7.9 4.3c.9.5.6 1.9-.5 1.9H3.7c-1.1 0-1.4-1.4-.5-1.9z"/><rect x="4.3" y="10.2" width="2.7" height="7.6" rx=".9"/><rect x="8.5" y="10.2" width="2.7" height="7.6" rx=".9"/><rect x="12.8" y="10.2" width="2.7" height="7.6" rx=".9"/><rect x="17" y="10.2" width="2.7" height="7.6" rx=".9"/><rect x="2.6" y="19.2" width="18.8" height="2.4" rx="1.2"/>',
-    '技术进展': '<rect x="5.5" y="5.5" width="13" height="13" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1.2" fill="#fff"/><rect x="8.2" y="2.4" width="1.8" height="2.6" rx=".9"/><rect x="11.1" y="2.4" width="1.8" height="2.6" rx=".9"/><rect x="14" y="2.4" width="1.8" height="2.6" rx=".9"/><rect x="8.2" y="19" width="1.8" height="2.6" rx=".9"/><rect x="11.1" y="19" width="1.8" height="2.6" rx=".9"/><rect x="14" y="19" width="1.8" height="2.6" rx=".9"/><rect x="2.4" y="8.2" width="2.6" height="1.8" rx=".9"/><rect x="2.4" y="11.1" width="2.6" height="1.8" rx=".9"/><rect x="2.4" y="14" width="2.6" height="1.8" rx=".9"/><rect x="19" y="8.2" width="2.6" height="1.8" rx=".9"/><rect x="19" y="11.1" width="2.6" height="1.8" rx=".9"/><rect x="19" y="14" width="2.6" height="1.8" rx=".9"/>',
-    '企业布局': '<rect x="3.5" y="2.8" width="11.5" height="18.8" rx="2"/><rect x="16.2" y="9" width="4.6" height="12.6" rx="1.4"/><g fill="#fff"><rect x="6.2" y="6" width="2.2" height="2.2" rx=".5"/><rect x="10.1" y="6" width="2.2" height="2.2" rx=".5"/><rect x="6.2" y="10" width="2.2" height="2.2" rx=".5"/><rect x="10.1" y="10" width="2.2" height="2.2" rx=".5"/><rect x="6.2" y="14" width="2.2" height="2.2" rx=".5"/><rect x="10.1" y="14" width="2.2" height="2.2" rx=".5"/></g>',
-    '科研动向': '<path d="M8.8 2.6h6.4a.9.9 0 0 1 0 1.8h-.6v4.9l5.3 8.6c1.1 1.8-.2 4.1-2.3 4.1H6.4c-2.1 0-3.4-2.3-2.3-4.1l5.3-8.6V4.4h-.6a.9.9 0 0 1 0-1.8z"/><g fill="#fff"><circle cx="10.6" cy="17" r="1.2"/><circle cx="13.9" cy="15" r=".85"/></g>',
-    '产业观察': '<rect x="3.4" y="12.4" width="4.6" height="9.2" rx="1.4"/><rect x="9.7" y="7.6" width="4.6" height="14" rx="1.4"/><rect x="16" y="2.8" width="4.6" height="18.8" rx="1.4"/>'
+    '政策': '<path d="M11.1 2.6a1.8 1.8 0 0 1 1.8 0l7.9 4.3c.9.5.6 1.9-.5 1.9H3.7c-1.1 0-1.4-1.4-.5-1.9z"/><rect x="4.3" y="10.2" width="2.7" height="7.6" rx=".9"/><rect x="8.5" y="10.2" width="2.7" height="7.6" rx=".9"/><rect x="12.8" y="10.2" width="2.7" height="7.6" rx=".9"/><rect x="17" y="10.2" width="2.7" height="7.6" rx=".9"/><rect x="2.6" y="19.2" width="18.8" height="2.4" rx="1.2"/>',
+    '企业与机构': '<rect x="3.5" y="2.8" width="11.5" height="18.8" rx="2"/><rect x="16.2" y="9" width="4.6" height="12.6" rx="1.4"/><g fill="#fff"><rect x="6.2" y="6" width="2.2" height="2.2" rx=".5"/><rect x="10.1" y="6" width="2.2" height="2.2" rx=".5"/><rect x="6.2" y="10" width="2.2" height="2.2" rx=".5"/><rect x="10.1" y="10" width="2.2" height="2.2" rx=".5"/><rect x="6.2" y="14" width="2.2" height="2.2" rx=".5"/><rect x="10.1" y="14" width="2.2" height="2.2" rx=".5"/></g>',
+    '科研项目': '<path d="M8.8 2.6h6.4a.9.9 0 0 1 0 1.8h-.6v4.9l5.3 8.6c1.1 1.8-.2 4.1-2.3 4.1H6.4c-2.1 0-3.4-2.3-2.3-4.1l5.3-8.6V4.4h-.6a.9.9 0 0 1 0-1.8z"/><g fill="#fff"><circle cx="10.6" cy="17" r="1.2"/><circle cx="13.9" cy="15" r=".85"/></g>',
+    '产业与经济': '<rect x="3.4" y="12.4" width="4.6" height="9.2" rx="1.4"/><rect x="9.7" y="7.6" width="4.6" height="14" rx="1.4"/><rect x="16" y="2.8" width="4.6" height="18.8" rx="1.4"/>',
+    '论文': '<path d="M6.2 2.6h7.6l5.6 5.6v10.8a2.4 2.4 0 0 1-2.4 2.4H6.2a2.4 2.4 0 0 1-2.4-2.4V5a2.4 2.4 0 0 1 2.4-2.4z"/><path d="M13.8 2.6v4a1.6 1.6 0 0 0 1.6 1.6h4z" fill="#fff" fill-opacity=".55"/><g fill="#fff"><rect x="7" y="7.6" width="4.6" height="1.7" rx=".85"/><rect x="7" y="11.2" width="9.2" height="1.7" rx=".85"/><rect x="7" y="14.6" width="9.2" height="1.7" rx=".85"/><rect x="7" y="18" width="5.6" height="1.7" rx=".85"/></g>',
+    '专利': '<rect x="2.6" y="3" width="18.8" height="14.6" rx="2.2"/><g fill="#fff"><rect x="5.4" y="6.4" width="7.4" height="1.7" rx=".85"/><rect x="5.4" y="10" width="5" height="1.7" rx=".85"/><circle cx="16.4" cy="11.4" r="4"/></g><path d="M13.9 13.6h2.1v8l-1.05-1.1-1.05 1.1zM16.8 13.6h2.1v8l-1.05-1.1-1.05 1.1z"/><circle cx="16.4" cy="11.4" r="2.9"/>',
+    '人才': '<circle cx="12" cy="7.2" r="4.6"/><path d="M3.6 19.4c0-3.9 3.8-6.6 8.4-6.6s8.4 2.7 8.4 6.6a2.2 2.2 0 0 1-2.2 2.2H5.8a2.2 2.2 0 0 1-2.2-2.2z"/>',
+    '研究报告': '<path d="M6.2 2.6h11.6a2.4 2.4 0 0 1 2.4 2.4v14a2.4 2.4 0 0 1-2.4 2.4H6.2A2.4 2.4 0 0 1 3.8 19V5a2.4 2.4 0 0 1 2.4-2.4z"/><g fill="#fff"><rect x="7" y="6.2" width="6.4" height="1.7" rx=".85"/><rect x="7" y="13" width="2.4" height="5" rx=".8"/><rect x="10.8" y="10.4" width="2.4" height="7.6" rx=".8"/><rect x="14.6" y="12" width="2.4" height="6" rx=".8"/></g>',
+    '投融资': '<circle cx="12" cy="12" r="9.4"/><path d="M8.7 7.4 12 11.6l3.3-4.2M12 11.6v5.6M9 12.6h6M9 15.2h6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    '新闻资讯': '<path d="M5 3.4h10.4a2 2 0 0 1 2 2v13.4a2.4 2.4 0 0 0 2.4 2.4H6.2a3 3 0 0 1-3-3V5.2A1.8 1.8 0 0 1 5 3.4z"/><path d="M18.6 8.4h.8a1.6 1.6 0 0 1 1.6 1.6v8.8a2.4 2.4 0 0 1-2.4 2.4z"/><g fill="#fff"><rect x="5.8" y="6.2" width="8.8" height="4" rx="1"/><rect x="5.8" y="12.4" width="8.8" height="1.6" rx=".8"/><rect x="5.8" y="15.6" width="5.8" height="1.6" rx=".8"/></g>'
   };
-  const typeIcon = t => `<svg class="ic-ico-svg" viewBox="0 0 24 24" fill="url(#icTypeFill)" aria-hidden="true">${TYPE_SOLID[t] || TYPE_SOLID['产业观察']}</svg>`;
+  const typeIcon = t => `<svg class="ic-ico-svg" viewBox="0 0 24 24" fill="url(#icTypeFill)" aria-hidden="true">${TYPE_SOLID[t] || TYPE_SOLID['新闻资讯']}</svg>`;
   // 按月份分段：每换一个月，前面插一行「2026 年 10 月 · 6 条」，往下滚时停在顶上
-  const withMonths = (list, row) => {
+  const withMonths = (list, row, all = list) => {
     const counts = {};
-    list.forEach(d => { const k = d.date.slice(0, 7); counts[k] = (counts[k] || 0) + 1; });
+    all.forEach(d => { const k = d.date.slice(0, 7); counts[k] = (counts[k] || 0) + 1; });
     let cur = '';
     return list.map(d => {
       const k = d.date.slice(0, 7);
@@ -2334,34 +2658,74 @@ select.fh-ctl {
       return head + row(d);
     }).join('');
   };
+  // 紧凑列表按天分组：日期在左边一列，一天只写一次；同一天的几条排在它右边
+  const withDays = (list, row, all = list) => {
+    const days = [];
+    list.forEach(d => { const last = days[days.length - 1]; if (last && last.k === d.date) last.items.push(d); else days.push({ k: d.date, items: [d] }); });
+    return days.map(({ k, items }) => {
+      const [y, m, day] = k.split('-');
+      return `
+        <section class="cp-day">
+          <div class="cp-date"><time datetime="${k}">${Number(m)} 月${day ? ` ${Number(day)} 日` : ''}</time><span>${y} 年 · ${all.filter(d => d.date === k).length} 条</span></div>
+          <div class="cp-list">${items.map(row).join('')}</div>
+        </section>`;
+    }).join('');
+  };
+  // 地域下拉：全部 / 国内 / 国外，再往下是省市和国家；下一级往里缩一格；选中的那个写全「江苏省 / 苏州市」，一眼看得出是哪一级
+  const areaOptions = () => {
+    const opt = (v, label = v) => `<option value="${esc(v)}" ${filter.area === v ? 'selected' : ''}>${esc(label)}</option>`;
+    const group = (zone, label) => {
+      const seen = new Set();
+      DATA.map(placesOf).filter(p => p[0] === zone).forEach(p => { for (let i = 2; i <= p.length; i++) seen.add(p.slice(1, i).join(' / ')); });
+      const items = [...seen].sort((a, b) => a.localeCompare(b, 'zh-CN'));
+      const row = x => { const parts = x.split(' / '), leaf = parts[parts.length - 1]; return opt(leaf, filter.area === leaf ? x : '\u3000'.repeat(parts.length - 1) + leaf); };
+      return items.length ? `<optgroup label="${label}">${items.map(row).join('')}</optgroup>` : '';
+    };
+    return opt('全部', '全部地域') + opt('国内') + opt('国外') + group('国内', '国内省市') + group('国外', '国家与城市');
+  };
   function renderStream(list) {
     const inVault = primaryView === 'vault';
     const title = inVault ? '智料仓' : filter.industry === '全部' ? '最新情报流' : filter.industry;
-    const unreadN = inVault ? 0 : list.filter(isUnread).length;
+    const sub = inVault ? '全部' : activeSub();
     const q = filter.q.trim();
-    const narrowed = filter.type !== '全部' || filter.period !== '全部时间' || filter.format !== '全部' || filter.onlyUnread || filter.onlySaved;
-    const empty = q
-      ? `<h3>没有找到「${esc(q)}」相关的情报</h3><button type="button" class="arco-link" data-act="clear-chip" data-v="q">清除搜索</button>`
-      : narrowed
-        ? `<h3>没有符合这些条件的情报</h3><button type="button" class="arco-link" data-act="clear-feed">清除筛选</button>`
-        : `<h3>${filter.industry === '全部' ? '还没有情报' : `「${esc(filter.industry)}」还没有情报`}</h3>${filter.industry === '全部' ? '' : '<button type="button" class="arco-link" data-act="pick-ind" data-v="全部">看全部情报</button>'}`;
-    const bodyHtml = list.length ? `
+    const narrowed = filter.type !== '全部' || filter.period !== '全部时间' || filter.format !== '全部' || filter.area !== '全部' || filter.onlySaved;
+    // 没结果时说清楚是哪个条件没有（照原型的原句）
+    const none = filter.type !== '全部' ? `当前条件下暂无「${filter.type}」情报`
+      : filter.format !== '全部' ? `当前条件下暂无「${filter.format}」情报`
+      : filter.onlySaved ? '暂无匹配的收藏情报' : '当前条件下没有更多情报';
+    // 搜索只在当前产业和筛选里找；别处还有的话，说清楚有几条、一键去找
+    const wider = q ? DATA.filter(d => (!inVault || isSaved(d.id)) && hitQ(d)).length : 0;
+    const place = inVault ? '全部收藏' : '全部情报';
+    const scope = sub !== '全部' ? `${filter.industry} / ${sub}` : filter.industry !== '全部' ? filter.industry : '';
+    const empty = () =>
+      q && wider ? emptyBox('seek', scope && !narrowed ? `「${scope}」里没有找到「${q}」` : `当前条件下没有找到「${q}」`, `${place}里有 ${wider} 条`, mainBtn(`在${place}里找`, 'search-all') + linkBtn('清除搜索', 'clear-chip', 'q'))
+      : q ? emptyBox('seek', `没有找到「${q}」相关的情报`, '换个说法试试，比如机构、技术或产业的名字', softBtn('清除搜索', 'clear-chip', 'q'))
+      : narrowed ? emptyBox(filter.onlySaved ? 'star' : 'sift', none, '', softBtn('清除筛选', 'clear-feed'))
+      : inVault ? (scope ? emptyBox('star', `「${scope}」里还没有收藏的情报`, '', softBtn('看全部收藏', 'pick-ind', '全部'))
+        : emptyBox('star', '还没有收藏的情报', '在情报卡片上点「收藏」，就会放到这里', softBtn('去看情报流', 'go-workbench')))
+      : sub !== '全部' ? emptyBox('listen', `「${sub}」还没有情报`, '', softBtn(`看全部「${filter.industry}」情报`, 'pick-ind', filter.industry))
+      : scope ? emptyBox('listen', `「${scope}」还没有情报`, '', softBtn('看全部情报', 'pick-ind', '全部'))
+      : emptyBox('listen', '还没有情报');
+    const page = list.slice(0, shown);
+    const bodyHtml = phase === 'loading' ? skeleton()
+      : phase === 'error' ? emptyBox('cut', '情报没加载出来', '网络断开了，或者服务暂时没有响应', mainBtn('重新加载', 'reload'))
+      : !list.length ? empty() : `
       ${compact
-        ? `<div class="feed-sheet">${withMonths(list, renderCompactStory)}</div>`
-        : `<div class="ic-list">${withMonths(list, renderStoryRow)}</div>`}
-      <div class="feed-end">已展示全部 ${list.length} 条情报</div>
-    ` : `<div class="ic-empty empty-state">${icon('inbox', 20)}${empty}</div>`;
+        ? `<div class="cp-feed">${withDays(page, renderCompactStory, list)}</div>`
+        : `<div class="ic-list">${withMonths(page, renderStoryRow, list)}</div>`}
+      ${page.length < list.length ? moreRow()
+        : `<div class="feed-end">已展示全部 ${list.length} 条情报${wider > list.length ? linkBtn(`在${place}里找（${wider} 条）`, 'search-all') : ''}</div>`}
+    `;
 
     document.getElementById('streamSection').innerHTML = `
       <div class="fh">
         <div class="fh-l">
-          <h2 id="feedHeading" class="fh-title" tabindex="-1">${esc(title)}</h2>
-          <span class="fh-meta">${list.length} 条${inVault ? ` · 入仓 ${list.filter(d => isWarehoused(d.id)).length} · 收藏 ${list.filter(d => isSaved(d.id)).length}` : unreadN ? ` · ${unreadN} 条未读` : ''}</span>
-          ${unreadN ? '<button type="button" class="arco-link" data-act="mark-list-read">全部标为已读</button>' : ''}
+          <h2 id="feedHeading" class="fh-title" tabindex="-1">${sub === '全部' ? esc(title) : `<span class="fh-up">${esc(title)} /</span> ${esc(sub)}`}</h2>
+          <span class="fh-meta">${phase === 'ready' ? `${list.length} 条` : ''}</span>
           ${q ? `<button type="button" class="active-chip" data-act="clear-chip" data-v="q" aria-label="清除搜索 ${esc(q)}"><span>搜索：${esc(q)}</span>${icon('x', 12)}</button>` : ''}
         </div>
         <div class="fh-r">
-          <button type="button" class="fh-ctl fh-ctl-plain" data-act="toggle-sort">${icon(oldestFirst ? 'arrow-up-down' : 'arrow-down-up', 12)}<span>${oldestFirst ? '最早优先' : '最新优先'}</span></button>
+          <button type="button" class="fh-ctl fh-ctl-plain" data-act="toggle-sort" title="切换为${oldestFirst ? '最新优先' : '最早优先'}" aria-label="按业务日期排序，当前${oldestFirst ? '最早优先' : '最新优先'}，切换为${oldestFirst ? '最新优先' : '最早优先'}">${icon(oldestFirst ? 'arrow-up-down' : 'arrow-down-up', 12)}<span>${oldestFirst ? '最早优先' : '最新优先'}</span></button>
           <div class="arco-radio-group" role="group" aria-label="显示方式">
             <button type="button" class="arco-radio-btn" data-act="set-density" data-v="full" aria-pressed="${!compact}">完整</button>
             <button type="button" class="arco-radio-btn" data-act="set-density" data-v="compact" aria-pressed="${compact}">紧凑</button>
@@ -2369,8 +2733,8 @@ select.fh-ctl {
         </div>
       </div>
       <div class="fbar2">
-        <div class="fh-tabs" role="group" aria-label="情报方向">
-          ${['全部', ...TYPES].map(t => `<button type="button" class="fh-tab" data-act="pick-type" data-v="${esc(t)}" aria-pressed="${filter.type === t}">${t === '全部' ? '全部方向' : esc(t)}</button>`).join('')}
+        <div class="fh-tabs" role="group" aria-label="情报类别">
+          ${['全部', ...TYPES].map(t => { const none = phase === 'ready' && t !== '全部' && !typeHas(t); return `<button type="button" class="fh-tab ${none ? 'is-empty' : ''}" data-act="pick-type" data-v="${esc(t)}" aria-pressed="${filter.type === t}"${TYPE_HINT[t] ? ` title="${esc(TYPE_HINT[t])}${none ? '（当前条件下没有）' : ''}"` : ''}>${t === '全部' ? '全部类别' : esc(t)}</button>`; }).join('')}
         </div>
         <div class="fh-filters">
           <select id="periodSelect" class="fh-ctl ${filter.period !== '全部时间' ? 'is-on' : ''}" aria-label="时间">
@@ -2382,88 +2746,180 @@ select.fh-ctl {
             <input id="endDate" type="date" class="arco-date" aria-label="结束日期" value="${esc(filter.end)}">
             <span id="dateError" class="date-err" role="alert"></span>
           ` : ''}
-          <select id="formatSelect" class="fh-ctl ${filter.format !== '全部' ? 'is-on' : ''}" aria-label="情报类型">
-            <option value="全部" ${filter.format === '全部' ? 'selected' : ''}>全部类型</option>
+          <select id="formatSelect" class="fh-ctl ${filter.format !== '全部' ? 'is-on' : ''}" aria-label="数据类型">
+            <option value="全部" ${filter.format === '全部' ? 'selected' : ''}>全部数据类型</option>
             ${FORMATS.map(v => `<option value="${esc(v)}" ${filter.format === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}
           </select>
+          <select id="areaSelect" class="fh-ctl ${filter.area !== '全部' ? 'is-on' : ''}" aria-label="地域">${areaOptions()}</select>
           ${inVault ? '' : `
-            <button type="button" class="fh-ctl" data-act="toggle-flag" data-v="onlyUnread" aria-pressed="${filter.onlyUnread}">只看未读</button>
             <button type="button" class="fh-ctl" data-act="toggle-flag" data-v="onlySaved" aria-pressed="${filter.onlySaved}">只看收藏</button>
           `}
           ${narrowed ? '<button type="button" class="arco-link" data-act="clear-feed">清除筛选</button>' : ''}
         </div>
       </div>
-      ${bodyHtml}
+      <div class="feed-body">${bodyHtml}</div>
     `;
+    fitTabs(); watchMore();
   }
+  // 骨架：和真卡片一样的位置、一样高，数据到了不跳
+  const skeleton = () => {
+    const bar = (w, c = '') => `<i class="sk ${c}" style="width:${w}"></i>`;
+    const rows = [['52%', '38%'], ['44%', ''], ['60%', '46%'], ['40%', '32%']];
+    return `<div class="sk-list" role="status"><span class="sr-only">正在加载情报</span>${compact
+      ? rows.concat(rows).map(([t]) => `<div class="sk-row"><div>${bar('64px')}${bar('52px')}</div><div>${bar('56px')}${bar(t, 'sk-t')}${bar('120px')}</div></div>`).join('')
+      : `<div class="sk-month">${bar('108px')}</div>` + rows.map(([t, d]) => `<div class="sk-card ${d ? '' : 'no-d'}">${bar('40px', 'sk-ico')}<div>${bar('76px')}${bar(t, 'sk-t')}${d ? bar(d) : ''}<p>${bar('74px', 'sk-v')}${bar('92px', 'sk-v')}${bar('82px', 'sk-v')}</p></div></div>`).join('')}</div>`;
+  };
+  // 列表最底下：滚到这里就取后面的；没取到就停住，给「重新加载」
+  const moreRow = () => more === 'error'
+    ? `<div class="feed-more is-error" role="status">${bot('cut')}<span>后面的情报没加载出来</span>${softBtn('重新加载', 'retry-more')}</div>`
+    : `<div class="feed-more" role="status" data-auto>${bot('roll')}<span>正在加载更多</span></div>`;
+  const moreEye = window.IntersectionObserver ? new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) loadMore(); }, { root: document.getElementById('feedScroller'), rootMargin: '0px 0px 160px 0px' }) : null;
+  function watchMore() { if (!moreEye) return; moreEye.disconnect(); const el = document.querySelector('.feed-more[data-auto]'); if (el) moreEye.observe(el); }
+  function paintMore() { const el = document.querySelector('.feed-more'); if (el && !(more === 'loading' && el.hasAttribute('data-auto'))) { el.outerHTML = moreRow(); watchMore(); } }
+
+  // 类别一排停在顶上：停住时铺一层白底盖住下面滚过去的卡片；月份条、日期跟着往下让
+  function markStuck() {
+    const sc = document.getElementById('feedScroller'), st = document.getElementById('streamSection'), t = document.querySelector('#streamSection .fh-tabs');
+    if (!sc || !st || !t) return;
+    st.style.setProperty('--stick', `${t.offsetHeight}px`);
+    t.classList.toggle('is-stuck', sc.scrollTop > 0 && t.getBoundingClientRect().top <= sc.getBoundingClientRect().top + 1);
+  }
+  document.getElementById('feedScroller').addEventListener('scroll', markStuck, { passive: true });
+  // 换类别、搜索时列表从头看：滚到类别一排刚好停住的位置
+  function toFeedTop() {
+    const sc = document.getElementById('feedScroller'), fh = document.querySelector('#streamSection .fh');
+    if (!sc || !fh) return;
+    const y = fh.getBoundingClientRect().bottom - sc.getBoundingClientRect().top + sc.scrollTop + 5;
+    if (sc.scrollTop > y) sc.scrollTop = Math.max(0, y);
+    markStuck();
+  }
+  // 类别一排尽量放在一行：放不下先收紧间距、字小一号（和旁边的下拉一样 13），还放不下才折行
+  function fitTabs() {
+    const row = document.querySelector('#streamSection .fh-tabs');
+    if (!row || !row.firstElementChild) return;
+    const wraps = () => row.lastElementChild.offsetTop > row.firstElementChild.offsetTop;
+    row.classList.remove('tight-1', 'tight-2');
+    if (wraps()) {
+      row.classList.add('tight-1');
+      if (wraps()) row.classList.replace('tight-1', 'tight-2');
+      if (wraps()) row.classList.remove('tight-2');   // 怎么缩都要两行，就用正常大小，好点
+    }
+    markStuck();
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => fitTabs()).observe(document.getElementById('streamSection'));
+
+  // 把搜到的词标出来
+  const hl = text => {
+    const t = String(text ?? ''), w = qWords();
+    if (!w.length) return esc(t);
+    const re = new RegExp(`(${w.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+    return t.split(re).map((p, i) => i % 2 ? `<mark class="hit">${esc(p)}</mark>` : esc(p)).join('');
+  };
+  // 搜到了、但卡片上看不到这个词：说清楚在哪里搜到的（多半在原文里），点了直接到那一句
+  const whyHit = (d, seen) => {
+    const vis = seen.join(' ').toLowerCase(), w = qWords().find(x => !vis.includes(x.toLowerCase()));
+    if (!w) return '';
+    const at = t => String(t || '').toLowerCase().indexOf(w.toLowerCase());
+    const hit = [['摘要', d.desc], ...d.signal.map(x => [x.label, x.value]), ...d.evidence.flatMap(r => [['原文', r.name], ['原文', r.excerpt]]),
+      ['产业', facetText(d)], ['类型', d.kind], ['地点', d.area], ['主题', d.topic]].find(([, t]) => at(t) >= 0);
+    if (!hit) return '';
+    const [k, t] = hit, i = at(t), a = Math.max(0, i - 16), b = Math.min(t.length, i + w.length + 60);
+    return `<button type="button" class="ic-why" data-act="open-hit" data-v="${d.id}" title="看这一句在哪"><span class="ic-why-k">${esc(k)}</span><span class="ic-why-t">${a ? '…' : ''}${hl(t.slice(a, b))}${b < t.length ? '…' : ''}</span></button>`;
+  };
+
+  // 产业后面的细分：正在看某个细分就写它，否则写第一个；悬停看完整归类
+  const subLabel = (d, ind) => {
+    const list = subsOf(d, ind);
+    const one = list.includes(filter.sub) ? filter.sub : list[0];
+    return one ? `<span class="ic-subsec"><i aria-hidden="true">/</i>${hl(one)}</span>` : '';
+  };
+  const facetText = d => MAPPING[d.id].map(k => [k, subsOf(d, k).join('、')].filter(Boolean).join(' / ')).join('；');
+
+  // 卡片上的订阅：订的是这条情报所属的产业（正在看哪个产业就是哪个，否则第一个）
+  const subBtn = d => {
+    const sec = cardSector(d), on = !!sec && isSubscribed(sec);
+    const tip = !sec ? '这条情报没有标注产业，点了自己选' : on ? `已订阅「${sec}」，点了管理` : `订阅「${sec}」`;
+    return `<button type="button" class="ic-sub ${on ? 'is-on' : ''}" data-act="card-sub" data-v="${d.id}" aria-haspopup="dialog" title="${esc(tip)}">${icon(on ? 'check' : 'plus', 14)}<span>${on ? '已订阅' : '订阅'}</span></button>`;
+  };
+
+  // 入仓：照原型先放着、点不了，等技术接上（不挂动作，所以点了什么都不发生）
+  const vaultBtn = () => `<button type="button" class="ic-vault" aria-disabled="true" title="入仓暂未开放">${icon('plus', 14)}<span>入仓</span></button>`;
+
+  // 关键信息出自第几份原始资料（照原型写成 [1]）
+  const srcNo = sig => `<sup class="src-no" title="出自第 ${sig.idx + 1} 份原始资料">[${sig.idx + 1}]</sup>`;
+  // 类别 · 产业 / 细分（· 分析结论）
+  const tagLine = d => {
+    const sec = cardSector(d);
+    return `<span class="ic-tags"><span class="ic-type">${hl(d.type)}</span>${sec ? `<span class="ic-sep" aria-hidden="true">·</span><span class="ic-sector" title="${esc(facetText(d))}">${hl(sec)}${subLabel(d, sec)}</span>` : ''}${d.format === '分析结论' ? '<span class="ic-ai">分析结论</span>' : ''}</span>`;
+  };
+
+  // 类别那一行上看得到的字（判断搜索词看不看得到时用）
+  const tagText = d => { const sec = cardSector(d), l = sec ? subsOf(d, sec) : []; return [d.type, sec, l.includes(filter.sub) ? filter.sub : l[0] || '']; };
 
   function renderStoryRow(d) {
-    const unread = isUnread(d);
-    const sec = cardSector(d);
-    const place = d.area && d.area !== '未标注' ? d.area.split(' · ').pop() : '';
     const n = d.evidence.length;
-    const saved = isSaved(d.id), inVault = isWarehoused(d.id);
-    const tags = [`<span class="ic-type">${esc(d.type)}</span>`];
-    if (sec) tags.push(`<span class="ic-sector">${esc(sec)}</span>`);
-    if (place) tags.push(`<span>${esc(place)}</span>`);
+    const saved = isSaved(d.id);
+    const why = filter.q.trim() ? whyHit(d, [...tagText(d), d.title, d.desc, d.evidence[0].src, ...d.signal.flatMap(x => [x.label, x.value])]) : '';
     return `
-      <article class="ic ${unread ? 'is-unread' : ''}">
-        <span class="ic-ico" aria-hidden="true">${typeIcon(d.type)}${unread ? '<span class="ic-ico-dot"></span>' : ''}</span>
+      <article class="ic" data-act="open-detail" data-v="${d.id}">
+        <span class="ic-ico" aria-hidden="true">${typeIcon(d.type)}</span>
         <div class="ic-body">
         <div class="ic-top">
-          <span class="ic-tags">
-            ${unread ? '<span class="sr-only">未读</span>' : ''}
-            ${tags.join('<span class="ic-sep" aria-hidden="true">·</span>')}
-            ${d.format === 'AI 分析' ? '<span class="ic-ai">AI 分析</span>' : ''}
-          </span>
+          ${tagLine(d)}
           <span class="ic-when">
-            <time datetime="${d.date}">${d.date.slice(5)} ${esc(d.event)}</time>
+            <time datetime="${d.date}">${shortDate(d)} ${esc(d.event)}</time>
             <span class="ic-sep" aria-hidden="true">·</span>
-            <button type="button" class="ic-src" data-act="open-detail" data-v="${d.id}" title="看原始资料">来源 ${esc(d.evidence[0].src)}${n > 1 ? ` 等 ${n} 份` : ''}${icon('chevron-right', 12)}</button>
+            <button type="button" class="ic-src" data-act="open-detail" data-v="${d.id}" title="看原始资料">来源 ${hl(d.evidence[0].src)}${n > 1 ? ` 等 ${n} 份` : ''}${icon('chevron-right', 12)}</button>
           </span>
         </div>
-        <button type="button" class="ic-title" data-act="open-detail" data-v="${d.id}">${esc(d.title)}</button>
-        <p class="ic-desc">${esc(d.desc)}</p>
+        <button type="button" class="ic-title" data-act="open-detail" data-v="${d.id}">${hl(d.title)}</button>
+        ${d.desc ? `<p class="ic-desc">${hl(d.desc)}</p>` : ''}
+        ${why}
         <div class="ic-row2">
         <div class="ic-facts" role="group" aria-label="关键信息，点了在原文里定位">
           ${d.signal.map((sig, si) => {
             const absent = sig.value === '资料未列明';
             const metric = isMetricVal(sig.value, sig.field);
-            return `<button type="button" class="ic-fact" data-act="open-signal" data-v="${d.id}-${si}" title="${esc(sig.label)}：${esc(sig.value)}（点了在原文里定位）"><span class="ic-fact-v ${absent ? 'is-absent' : metric ? 'is-metric' : ''}">${esc(sig.value)}</span><span class="ic-fact-k">${esc(sig.label)}</span></button>`;
+            return `<button type="button" class="ic-fact" data-act="open-signal" data-v="${d.id}-${si}" title="${esc(sig.label)}：${esc(sig.value)}（点了在原文里定位）"><span class="ic-fact-l"><span class="ic-fact-v ${absent ? 'is-absent' : metric ? 'is-metric' : ''}">${hl(sig.value)}</span>${srcNo(sig)}</span><span class="ic-fact-k">${hl(sig.label)}</span></button>`;
           }).join('')}
         </div>
           <div class="ic-acts">
+            ${subBtn(d)}
             <button type="button" class="ic-save ${saved ? 'is-on' : ''}" data-act="toggle-save" data-v="${d.id}" aria-pressed="${saved}">${icon('star', 14)}<span>${saved ? '已收藏' : '收藏'}</span></button>
-            <button type="button" class="ic-vault ${inVault ? 'is-on' : ''}" data-act="toggle-warehouse" data-v="${d.id}" aria-pressed="${inVault}">${icon(inVault ? 'check' : 'plus', 14)}<span>${inVault ? '已入仓' : '入仓'}</span></button>
+            ${vaultBtn()}
           </div>
         </div>
-        <p class="ic-take"><span class="ic-take-k">${icon('sparkles', 12)}AI 研判</span><span>${esc(d.take)}</span></p>
         </div>
       </article>
     `;
   }
 
   function renderCompactStory(d) {
-    const unread = isUnread(d);
     const saved = isSaved(d.id);
-    const inVault = isWarehoused(d.id);
-    const keySig = d.signal.find(s => isMetricVal(s.value, s.field));
+    if (openRow === d.id) return `
+      <div class="cp-open">
+        <button type="button" class="arco-link cp-retract" data-act="peek" data-v="${d.id}" aria-expanded="true"><span>收起详情</span>${icon('chevron-up', 12)}</button>
+        ${renderStoryRow(d)}
+      </div>`;
+    const from = [...new Set(d.evidence.map(r => r.src))].join('、');
+    const why = filter.q.trim() ? whyHit(d, [...tagText(d), d.title, from]) : '';
     return `
-      <article class="compact-row ${unread ? 'is-unread' : ''}">
-        <div class="compact-main">
-          ${unread ? '<span class="unread-dot" aria-label="未读"></span>' : '<span style="width:6px;flex:none"></span>'}
-          <time class="compact-date" datetime="${d.date}">${d.date.slice(5)}</time>
-          <span class="cp-type">${esc(d.type)}</span>
-          <button type="button" class="compact-title" data-act="open-detail" data-v="${d.id}">${esc(d.title)}</button>
-        </div>
-        <div class="compact-right">
-          ${keySig ? `<span class="compact-metric">${esc(keySig.value)}</span>` : ''}
-          <button type="button" class="ic-save ${saved ? 'is-on' : ''}" data-act="toggle-save" data-v="${d.id}" aria-pressed="${saved}">${icon('star', 14)}<span>${saved ? '已收藏' : '收藏'}</span></button>
-          <button type="button" class="ic-vault ${inVault ? 'is-on' : ''}" data-act="toggle-warehouse" data-v="${d.id}" aria-pressed="${inVault}">${icon(inVault ? 'check' : 'plus', 14)}<span>${inVault ? '已入仓' : '入仓'}</span></button>
+      <article class="cp-row" data-act="peek" data-v="${d.id}">
+        ${tagLine(d)}
+        <button type="button" class="cp-title" data-act="peek" data-v="${d.id}" aria-expanded="false" title="${esc(d.title)}"><span class="cp-t">${hl(d.title)}</span>${icon('chevron-down', 14)}</button>
+        ${why}
+        <div class="cp-foot">
+          <button type="button" class="ic-src" data-act="open-detail" data-v="${d.id}" title="看原始资料">${hl(from)}<span class="ic-sep" aria-hidden="true">·</span>${d.evidence.length} 份原始资料${icon('chevron-right', 12)}</button>
+          <div class="ic-acts">
+            ${subBtn(d)}
+            <button type="button" class="ic-save ${saved ? 'is-on' : ''}" data-act="toggle-save" data-v="${d.id}" aria-pressed="${saved}">${icon('star', 14)}<span>${saved ? '已收藏' : '收藏'}</span></button>
+            ${vaultBtn()}
+          </div>
         </div>
       </article>
     `;
   }
+
 
   /* ==================== 7. 右侧按需核验抽屉 ==================== */
   function renderDrawer() {
@@ -2487,35 +2943,28 @@ select.fh-ctl {
 
       titleEl.textContent = '情报详情';
       subEl.textContent = '';
-      const place = d.area && d.area !== '未标注' ? d.area.split(' · ').pop() : '';
       const tags = [`<span class="ic-type">${esc(d.type)}</span>`];
-      if (sec) tags.push(`<span>${esc(sec)}</span>`);
-      if (place) tags.push(`<span>${esc(place)}</span>`);
+      if (sec) tags.push(`<span title="${esc(facetText(d))}">${esc(sec)}${subLabel(d, sec)}</span>`);
       // 原文里有原样的字，就直接在原文里标出来；没有原样的字，才在摘录上面多写一行「对应」
       const markIn = (text, val) => { const t = esc(text), v = esc(val); return v && t.includes(v) ? t.replace(v, `<mark class="dv-mark">${v}</mark>`) : ''; };
 
       bodyEl.innerHTML = `
         <div class="dv-head">
           <div class="ic-top">
-            <span class="ic-tags">${tags.join('<span class="ic-sep" aria-hidden="true">·</span>')}</span>
+            <span class="ic-tags">${tags.join('<span class="ic-sep" aria-hidden="true">·</span>')}${d.format === '分析结论' ? '<span class="ic-ai">分析结论</span>' : ''}</span>
             <span class="ic-when"><time datetime="${d.date}">${d.date} ${esc(d.event)}</time></span>
           </div>
-          <h3 class="dv-title">${esc(d.title)}</h3>
-          <p class="dv-desc">${esc(d.desc)}</p>
+          <h3 class="dv-title">${hl(d.title)}</h3>
+          ${d.desc ? `<p class="dv-desc">${hl(d.desc)}</p>` : ''}
         </div>
 
         <div class="dv-facts" role="group" aria-label="关键信息，点了在原文里标出来">
           ${d.signal.map((sig, si) => `
             <button type="button" class="dv-fact" data-act="open-signal" data-v="${d.id}-${si}" aria-pressed="${drawer.sigIdx === si}" title="在第 ${sig.idx + 1} 份原始资料里标出来">
               <span class="dv-fact-k">${esc(sig.label)}</span>
-              <span class="dv-fact-v ${sig.value === '资料未列明' ? 'is-absent' : ''}">${esc(sig.value)}</span>
+              <span class="dv-fact-v ${sig.value === '资料未列明' ? 'is-absent' : ''}">${esc(sig.value)}${srcNo(sig)}</span>
             </button>
           `).join('')}
-        </div>
-
-        <div class="dv-take">
-          <span class="ic-take-k">${icon('sparkles', 12)}AI 研判</span>
-          <p>${esc(d.take)}</p>
         </div>
 
         <div class="dv-src-h">原始资料<span class="fh-meta">${d.evidence.length} 份</span></div>
@@ -2528,9 +2977,9 @@ select.fh-ctl {
                 <span class="dv-src-n">${ri + 1}</span>
                 <span>${esc(r.src)}</span><span class="ic-sep" aria-hidden="true">·</span><span>${r.date} ${esc(r.label)}</span>
               </div>
-              <div class="dv-src-name">${esc(r.name)}</div>
+              <div class="dv-src-name">${hl(r.name)}</div>
               ${hit && !marked ? `<div class="dv-src-hit">对应「${esc(picked.label)}」：<mark class="dv-mark">${esc(picked.value)}</mark></div>` : ''}
-              <p class="dv-src-quote">${marked || esc(r.excerpt)}</p>
+              <p class="dv-src-quote">${marked || hl(r.excerpt)}</p>
             </article>
           `;
         }).join('')}
@@ -2543,12 +2992,11 @@ select.fh-ctl {
           <button type="button" class="arco-btn arco-btn-outline ${saved ? 'is-saved' : ''}" data-act="toggle-save" data-v="${d.id}" aria-pressed="${saved}">
             ${icon('star', 14)}<span>${saved ? '已收藏' : '收藏'}</span>
           </button>
-          <button type="button" class="arco-btn ${inVault ? 'arco-btn-secondary' : 'arco-btn-primary'}" data-act="toggle-warehouse" data-v="${d.id}">
-            <span>${inVault ? '已入仓' : '入仓至智料仓'}</span>
-          </button>
+          <button type="button" class="arco-btn arco-btn-primary" aria-disabled="true" title="入仓暂未开放"><span>入仓至智料仓</span></button>
         </div>
       `;
 
+      if (drawer.hit) requestAnimationFrame(() => bodyEl.querySelector('.dv-src mark')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
       if (picked) {
         requestAnimationFrame(() => bodyEl.querySelector('.dv-src.is-picked')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
       }
@@ -2587,7 +3035,7 @@ select.fh-ctl {
     }
 
     if (drawer.mode === 'history') {
-      titleEl.textContent = '浏览历史';
+      titleEl.textContent = '最近看过';
       subEl.textContent = `${db.history.length} 条`;
       bodyEl.innerHTML = db.history.length ? db.history.map(h => {
         const d = DATA[h.id];
@@ -2598,34 +3046,28 @@ select.fh-ctl {
           <button type="button" class="dr-list-row" data-act="open-detail" data-v="${d.id}">
             <span style="min-width:0">
               <span class="dr-list-title">${esc(d.title)}</span>
-              <span class="dr-list-sub">${pad(dt.getMonth() + 1)}-${pad(dt.getDate())} ${pad(dt.getHours())}:${pad(dt.getMinutes())} · ${esc(d.kind)}</span>
+              <span class="dr-list-sub">${dt.toDateString() === new Date().toDateString() ? '今天' : `${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`} ${pad(dt.getHours())}:${pad(dt.getMinutes())} · ${esc(d.kind)}</span>
             </span>
             ${icon('arrow-up-right', 14)}
           </button>
         `;
-      }).join('') : '<p style="font-size:13px;color:var(--ink-3)">打开情报核验后，可在这里继续回看。</p>';
+      }).join('') : `<div class="bt-empty is-sm" role="status">${bot('nap')}<p>打开情报详情后，可在这里继续阅读。</p></div>`;
       return;
     }
 
     if (drawer.mode === 'sector') {
       const name = drawer.sector;
       const stories = DATA.filter(d => MAPPING[d.id].includes(name)).sort((a, b) => b.date.localeCompare(a.date));
-      const pending = stories.filter(isUnread).length;
       const savedCnt = stories.filter(d => isSaved(d.id)).length;
       const cat = CLUSTERS.includes(name) ? '战略性新兴产业' : '未来产业';
 
       titleEl.textContent = '管理产业订阅';
-      subEl.textContent = cat;
+      subEl.textContent = '';
       bodyEl.innerHTML = `
         <div class="sector-intro">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <strong style="font-size:18px;color:var(--ink-0)">${esc(name)}</strong>
-            <span class="arco-tag arco-tag-blue">${icon('check', 12)}已订阅</span>
-          </div>
-          <div style="font-size:12px;color:var(--ink-3);margin-top:2px">${cat}</div>
+          <div class="sector-name"><strong>${esc(name)}</strong><span>${cat}<span class="ic-sep" aria-hidden="true">·</span>${icon('check', 12)}已订阅</span></div>
           <div class="sector-metrics">
             <button type="button" class="sector-metric" data-act="sector-jump" data-v="${esc(name)}|all"><b>${stories.length}</b><span>全部情报</span></button>
-            <button type="button" class="sector-metric" data-act="sector-jump" data-v="${esc(name)}|unread"><b>${pending}</b><span>未读情报</span></button>
             <button type="button" class="sector-metric" data-act="sector-jump" data-v="${esc(name)}|saved"><b>${savedCnt}</b><span>已收藏</span></button>
           </div>
         </div>
@@ -2639,11 +3081,11 @@ select.fh-ctl {
             <button type="button" class="dr-list-row" data-act="open-detail" data-v="${d.id}">
               <span style="min-width:0">
                 <span class="dr-list-title">${esc(d.title)}</span>
-                <span class="dr-list-sub">${esc(d.kind)} · ${d.date}</span>
+                <span class="dr-list-sub">${esc(d.kind)}${isSaved(d.id) ? `<span class="dr-saved" title="已收藏">${icon('star', 12)}</span>` : ''} · ${d.date}</span>
               </span>
               ${icon('arrow-up-right', 14)}
             </button>
-          `).join('') : '<p style="font-size:13px;color:var(--ink-3)">该产业暂无情报</p>'}
+          `).join('') : `<div class="bt-empty is-sm" role="status">${bot('listen')}<p>该产业暂无情报</p></div>`}
         </div>
 
         <div class="dr-block" style="margin-bottom:0">
@@ -2658,10 +3100,7 @@ select.fh-ctl {
             </div>
           ` : `
             <div style="display:flex;flex-direction:column;gap:8px">
-              <button type="button" class="arco-btn arco-btn-secondary" data-act="mark-sector-read" data-v="${esc(name)}" ${pending ? '' : 'disabled'}>
-                ${icon('check-check', 14)}<span>${pending ? `全部标为已读（${pending}）` : '暂无未读情报'}</span>
-              </button>
-              <button type="button" class="arco-btn arco-btn-danger-text" style="justify-content:flex-start" data-act="ask-unsub">
+              <button type="button" class="arco-btn arco-btn-danger-text sector-unsub" style="justify-content:flex-start;align-self:flex-start" data-act="ask-unsub">
                 ${icon('bookmark-minus', 14)}<span>取消订阅</span>
               </button>
             </div>
@@ -2672,7 +3111,7 @@ select.fh-ctl {
   }
 
   /* ==================== 8. Arco Modal：管理订阅 / 订阅产业 ==================== */
-  function openModal(mode, preselect = '') {
+  function openModal(mode, preselect = '', note = '') {
     const titleEl = document.getElementById('dialogTitle');
     const bodyEl = document.getElementById('dialogBody');
     const footEl = document.getElementById('dialogFoot');
@@ -2690,7 +3129,7 @@ select.fh-ctl {
           `).join('')}
         </div>
       `;
-      bodyEl.innerHTML = `${secBlock('战略性新兴产业', CLUSTERS)}${secBlock('未来产业', FUTURE)}`;
+      bodyEl.innerHTML = `<p style="font-size:13px;color:var(--ink-3)">勾选要关注的产业，取消勾选即可退订。保存后生效。</p>${secBlock('战略性新兴产业', CLUSTERS)}${secBlock('未来产业', FUTURE)}`;
       footEl.innerHTML = `
         <span id="dlgSubTotal" style="font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums" aria-live="polite">已选 ${db.subs.length} / ${INDUSTRIES.length}</span>
         <div style="display:flex;gap:8px">
@@ -2708,7 +3147,7 @@ select.fh-ctl {
           <optgroup label="战略性新兴产业">${opts(CLUSTERS)}</optgroup>
           <optgroup label="未来产业">${opts(FUTURE)}</optgroup>
         </select>
-        <p style="font-size:12px;color:var(--ink-3);margin-top:10px">订阅后可随时在顶部订阅条一键切换该产业情报。</p>
+        <p style="font-size:12px;color:var(--ink-3);margin-top:10px">${note ? esc(note) : ''}订阅后可查看该产业的全部情报，其他筛选条件仅用于当前浏览。</p>
         <p id="subHits" style="font-size:13px;color:var(--ink-2);margin-top:8px"></p>
         <p id="subErr" class="date-err" role="alert" style="margin-top:6px"></p>
       `;
@@ -2720,6 +3159,7 @@ select.fh-ctl {
         </div>
       `;
     }
+    if (byKey && !dialog.open) modalOpener = focusKey();
     if (!dialog.open) dialog.showModal();
     if (mode === 'addSub') updateSubPreview();
   }
@@ -2733,6 +3173,8 @@ select.fh-ctl {
   }
 
   function render() {
+    const key = byKey ? focusKey() : null, wasOpen = drawerWasOpen;
+    drawerWasOpen = !!drawer;
     const list = getFilteredList();
     renderShell();
     renderVaultHeader();
@@ -2740,7 +3182,35 @@ select.fh-ctl {
     renderStream(list);
     renderPersonalRail();
     renderDrawer();
+    if (byKey) {
+      if (drawer && !wasOpen) { opener = key; document.getElementById('drawerCloseBtn').focus?.(); }
+      else refocus(!drawer && wasOpen ? opener : key);
+    }
   }
+
+  // 第一次加载 / 重新加载（原型里用计时代替接口）
+  function load(wait) {
+    phase = 'loading'; resetList(); render();
+    clearTimeout(loadTimer);
+    if (demo === 'loading') return;
+    loadTimer = setTimeout(() => {
+      phase = demo === 'error' || offline() ? 'error' : 'ready';
+      if (demo === 'error') demo = '';
+      render();
+    }, wait);
+  }
+  // 滚到底：取后面 8 条
+  function loadMore() {
+    if (phase !== 'ready' || more === 'loading') return;
+    more = 'loading'; paintMore();
+    clearTimeout(moreTimer);
+    moreTimer = setTimeout(() => {
+      if (demo === 'more-error' || offline()) { more = 'error'; if (demo === 'more-error') demo = ''; paintMore(); return; }
+      more = ''; shown += PAGE; render();
+    }, 900);
+  }
+  // 换了条件：列表从头开始
+  function resetList() { openRow = -1; shown = PAGE; more = ''; clearTimeout(moreTimer); }
 
   /* ==================== 事件监听 ==================== */
   document.addEventListener('click', e => {
@@ -2751,7 +3221,7 @@ select.fh-ctl {
     const pNav = e.target.closest('[data-primary-nav]');
     if (pNav) {
       primaryView = pNav.dataset.primaryNav;
-      drawer = null;
+      drawer = null; resetList();
       filterOpen = false;
       document.getElementById('portalApp').dataset.mobileNav = 'false';
       document.getElementById('mobileNavBtn').setAttribute('aria-expanded', 'false');
@@ -2760,10 +3230,15 @@ select.fh-ctl {
       return;
     }
 
+    if (e.target.closest('[aria-disabled="true"]')) return;   // 点不了的（入仓）：不动，也不当成点了卡片
     const btn = e.target.closest('[data-act]');
     if (!btn) return;
+    // 整张卡片都能点；但拖着选了卡片上的文字（要复制）时，松手不算点击
+    if (btn.matches?.('article')) { const sel = window.getSelection?.(); if (sel && !sel.isCollapsed && btn.contains(sel.anchorNode)) return; }
     const act = btn.dataset.act;
     const v = btn.dataset.v;
+    // 换条件、换显示方式时，紧凑列表里展开的那条收回去
+    if (['pick-ind', 'pick-sub', 'pick-type', 'clear-feed', 'toggle-flag', 'set-density', 'reset-filters', 'clear-chip', 'go-workbench', 'sector-jump', 'search-all', 'toggle-sort'].includes(act)) resetList();
 
     if (act === 'go-workbench') { primaryView = 'workbench'; drawer = null; render(); document.getElementById('feedScroller').scrollTop = 0; }
     else if (act === 'open-manage') { openModal('manage'); }
@@ -2776,16 +3251,31 @@ select.fh-ctl {
     else if (act === 'inspect-sector') { drawer = { mode: 'sector', sector: v, confirming: false }; render(); }
     else if (act === 'set-type') { filter.type = filter.type === v ? '全部' : v; render(); }
     else if (act === 'set-industry') { filter.industry = filter.industry === v ? '全部' : v; render(); }
-    else if (act === 'pick-ind') {
-      // 只换产业，别的条件原样留着
-      filter.industry = v; drawer = null; render();
+    else if (act === 'pick-sub') {
+      filter.sub = v; drawer = null; render();
       const sc = document.getElementById('feedScroller'), st = document.getElementById('streamSection');
       if (sc && st) { const y = st.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop; if (sc.scrollTop > y) sc.scrollTop = Math.max(0, y - 12); }
     }
+    else if (act === 'pick-ind') {
+      // 只换产业，别的条件原样留着
+      filter.industry = v; filter.sub = '全部'; drawer = null; render();
+      const sc = document.getElementById('feedScroller'), st = document.getElementById('streamSection');
+      if (sc && st) { const y = st.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop; if (sc.scrollTop > y) sc.scrollTop = Math.max(0, y - 12); }
+    }
+    else if (act === 'peek') {
+      const id = Number(v);
+      openRow = openRow === id ? -1 : id;
+      if (openRow === id) markRead(id);   // 展开了就记进「最近看过」
+      render();
+    }
     else if (act === 'toggle-others') { othersOpen = !othersOpen; renderPersonalRail(); }
-    else if (act === 'pick-type') { filter.type = v; render(); }
+    else if (act === 'pick-type') { filter.type = v; render(); toFeedTop(); }
+    else if (act === 'reload') { load(900); }
+    else if (act === 'retry-more') { more = ''; loadMore(); }
+    else if (act === 'search-all') { filter = { ...emptyFilter(), q: filter.q }; render(); toFeedTop(); }
+    else if (act === 'open-hit') { const id = Number(v); markRead(id); drawer = { mode: 'detail', id, sigIdx: null, hit: true }; render(); }
     else if (act === 'clear-feed') {
-      Object.assign(filter, { type: '全部', period: '全部时间', start: '', end: '', format: '全部', onlyUnread: false, onlySaved: false });
+      Object.assign(filter, { type: '全部', period: '全部时间', start: '', end: '', format: '全部', area: '全部', onlySaved: false });
       render();
     }
     else if (act === 'mark-list-read') {
@@ -2805,17 +3295,23 @@ select.fh-ctl {
       render();
     } else if (act === 'reset-filters') {
       filter = emptyFilter(); oldestFirst = false; document.getElementById('searchInput').value = ''; render();
-    } else if (act === 'set-density') { compact = v === 'compact'; render(); }
-    else if (act === 'toggle-sort') { oldestFirst = !oldestFirst; render(); }
+    } else if (act === 'set-density') { compact = v === 'compact'; db.view = { compact, oldestFirst }; persist(); render(); }
+    else if (act === 'toggle-sort') { oldestFirst = !oldestFirst; db.view = { compact, oldestFirst }; persist(); render(); }
     else if (act === 'open-detail') {
       const id = Number(v); markRead(id); drawer = { mode: 'detail', id, sigIdx: null }; render();
     } else if (act === 'open-signal') {
       const [idStr, siStr] = v.split('-');
       const id = Number(idStr); markRead(id); drawer = { mode: 'detail', id, sigIdx: Number(siStr) }; render();
     } else if (act === 'toggle-save') {
-      const id = Number(v); const ex = isSaved(id);
-      db.saved = ex ? db.saved.filter(x => x !== id) : [...db.saved, id];
-      persist(); render(); showMessage(ex ? '已取消收藏' : '已收藏');
+      const id = Number(v), at = db.saved.indexOf(id);
+      db.saved = at >= 0 ? db.saved.filter(x => x !== id) : [...db.saved, id];
+      persist(); render();
+      if (at >= 0) showMessage('已取消收藏', '撤销', () => { if (!isSaved(id)) { db.saved.splice(at, 0, id); persist(); render(); } });
+      else if (primaryView === 'vault') showMessage('已收藏');
+      else showMessage('已收藏，放进智料仓', '去看', () => {
+        primaryView = 'vault'; drawer = null; filter = emptyFilter(); document.getElementById('searchInput').value = ''; resetList(); render();
+        document.getElementById('feedScroller').scrollTop = 0;
+      });
     } else if (act === 'toggle-warehouse') {
       const id = Number(v); const ex = isWarehoused(id);
       db.warehoused = ex ? db.warehoused.filter(x => x !== id) : [...db.warehoused, id];
@@ -2827,11 +3323,11 @@ select.fh-ctl {
     } else if (act === 'card-sub') {
       const id = Number(v); const sec = cardSector(DATA[id]);
       if (sec && isSubscribed(sec)) { drawer = { mode: 'sector', sector: sec, confirming: false }; render(); }
-      else { openModal('addSub', sec); }
+      else { openModal('addSub', sec, sec ? '' : '这条情报未标注产业，请手动选择。'); }
     } else if (act === 'sector-jump') {
       const [sec, mode] = v.split('|');
       primaryView = 'workbench';
-      filter = { ...emptyFilter(), industry: sec, onlyUnread: mode === 'unread', onlySaved: mode === 'saved' };
+      filter = { ...emptyFilter(), industry: sec, onlySaved: mode === 'saved' }; document.getElementById('searchInput').value = '';
       drawer = null; filterOpen = false; render();
     } else if (act === 'mark-sector-read') {
       DATA.filter(d => MAPPING[d.id].includes(v)).forEach(d => { if (!db.read.includes(d.id)) db.read.push(d.id); });
@@ -2853,8 +3349,11 @@ select.fh-ctl {
         document.getElementById('subErr').textContent = '请选择尚未订阅的产业。';
         return;
       }
-      db.subs.push(name); filter = { ...emptyFilter(), industry: name };
-      persist(); closeModal(); render(); showMessage(`已订阅「${name}」`);
+      // 留在原来的位置接着看；想看这个产业，点提示里的「去看」
+      db.subs.push(name); persist(); closeModal(); render();
+      showMessage(`已订阅「${name}」`, '去看', () => {
+        primaryView = 'workbench'; drawer = null; filter = { ...emptyFilter(), industry: name }; document.getElementById('searchInput').value = ''; resetList(); render(); toFeedTop();
+      });
     }
   });
 
@@ -2879,15 +3378,18 @@ select.fh-ctl {
   });
 
   document.getElementById('searchInput').addEventListener('input', e => {
-    filter.q = e.target.value;
+    filter.q = e.target.value; resetList();
     const list = getFilteredList();
     renderHeroBrief(list);
     renderStream(list);
+    toFeedTop();
   });
 
   document.addEventListener('change', e => {
     const el = e.target;
+    if (['periodSelect', 'formatSelect', 'areaSelect', 'startDate', 'endDate'].includes(el.id)) resetList();
     if (el.id === 'formatSelect') { filter.format = el.value; render(); }
+    else if (el.id === 'areaSelect') { filter.area = el.value; render(); }
     else if (el.id === 'periodSelect') { filter.period = el.value; filter.start = ''; filter.end = ''; render(); }
     else if (el.id === 'startDate' || el.id === 'endDate') {
       const sVal = document.getElementById('startDate')?.value || '';
@@ -2920,7 +3422,7 @@ select.fh-ctl {
   });
 
   dialog.addEventListener('cancel', e => { if (!supportsTopLayerExit()) { e.preventDefault(); closeModal(); } });
-  dialog.addEventListener('close', () => { dialog.returnValue = ''; });
+  dialog.addEventListener('close', () => { dialog.returnValue = ''; if (byKey) refocus(modalOpener); });
   if (!('closedBy' in HTMLDialogElement.prototype)) {
     const outside = (e, d) => {
       const r = d.getBoundingClientRect();
@@ -2931,7 +3433,19 @@ select.fh-ctl {
     dialog.addEventListener('pointerup', e => { if (downOut && outside(e, dialog)) closeModal(); });
   }
 
-  render();
+  // 鼠标移进空状态，机器人就看着鼠标（打瞌睡的会醒）
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.addEventListener('pointermove', e => {
+    const box = e.target.closest?.('.bt-empty'), b = box && box.querySelector('.bot');
+    document.querySelectorAll('.bot.is-watching').forEach(x => { if (x !== b) x.classList.remove('is-watching'); });
+    if (!b || calm.matches) return;
+    const r = b.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * .58), L = Math.hypot(dx, dy) || 1, k = Math.min(1, L / 80);
+    b.style.setProperty('--lx', `${(dx / L * 6.4 * k).toFixed(2)}px`);
+    b.style.setProperty('--ly', `${(dy / L * 4.6 * k).toFixed(2)}px`);
+    b.classList.add('is-watching');
+  }, { passive: true });
+
+  load(650);
 })();
 </script>
 <script src="preview-versions.js"></script>
