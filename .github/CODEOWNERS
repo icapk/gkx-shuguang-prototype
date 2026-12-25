@@ -1,0 +1,10 @@
+# 原型稿和各版本共用的版本列表
+/prototype @icapk
+/preview-versions.js @icapk
+
+# 站点发布配置和此权限文件
+/.github @icapk
+/.gitattributes @icapk
+/.nojekyll @icapk
+/CNAME @icapk
+/_config.yml @icapk
